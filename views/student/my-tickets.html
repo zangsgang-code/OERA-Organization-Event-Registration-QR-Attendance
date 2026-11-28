@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Tickets · OERA</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+
+<!-- STUDENT · My Tickets (login required): all QR tickets + attendance history -->
+<body data-page="tickets" class="flex min-h-screen flex-col">
+  <header id="student-header"></header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 pt-7">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 id="hello">My Tickets</h1>
+        <p id="who" class="mt-1 text-ash-500"></p>
+      </div>
+      <a class="btn btn-primary" href="/"><span data-icon="calendar" class="size-4"></span> Browse events</a>
+    </div>
+
+    <section id="summary" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"></section>
+
+    <section class="card mt-6">
+      <div class="card-header">
+        <div class="tabs" id="tabs">
+          <button data-tab="upcoming" class="active">Upcoming <span id="c-up" class="opacity-70"></span></button>
+          <button data-tab="history">History <span id="c-hist" class="opacity-70"></span></button>
+        </div>
+      </div>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <!-- Ticket pop-up -->
+  <dialog id="ticket-modal" class="modal w-[min(440px,94vw)] bg-ash-50">
+    <div id="modal-ticket" class="p-5"></div>
+    <div class="flex justify-end gap-2 border-t border-ash-200 bg-white px-5 py-3.5">
+      <button class="btn" id="modal-close">Close</button>
+      <button class="btn btn-primary" id="modal-download"><span data-icon="download" class="size-4"></span> Download</button>
+    </div>
+  </dialog>
+
+  <footer id="student-footer"></footer>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/student-tickets.js" defer></script>
+</body>
+</html>

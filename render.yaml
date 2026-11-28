@@ -1,0 +1,31 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# In Render: New → Blueprint → pick your GitHub repo. Render reads this file.
+services:
+  - type: web
+    name: oera
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: TZ
+        value: Asia/Taipei
+      - key: SESSION_SECRET
+        generateValue: true        # Render creates a random secret for you
+      - key: SEED_DEMO
+        value: "true"
+      # FREE plan: the disk is temporary, so the database resets on every
+      # deploy/restart (demo data is loaded again automatically).
+      # To keep data: switch to a paid plan, uncomment the disk below,
+      # and set DB_FILE to /var/data/oera.db
+      # - key: DB_FILE
+      #   value: /var/data/oera.db
+    # disk:
+    #   name: oera-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

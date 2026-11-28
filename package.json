@@ -1,0 +1,55 @@
+{
+  "name": "oera",
+  "version": "1.0.0",
+  "description": "OERA — Organization Event Registration & QR Attendance (Node.js, Express, SQLite, Tailwind)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n css,server -c yellow,green \"npm:watch:css\" \"npm:dev:server\"",
+    "dev:server": "node --env-file-if-exists=.env --watch server.js",
+    "watch:css": "tailwindcss -i src/styles/tailwind.css -o public/css/app.css --watch",
+    "build": "npm run build:css",
+    "build:css": "tailwindcss -i src/styles/tailwind.css -o public/css/app.css --minify",
+    "start": "node --env-file-if-exists=.env server.js",
+    "seed": "node src/seed.js",
+    "test": "jest --runInBand"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "cookie-session": "^2.1.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "html5-qrcode": "^2.3.8",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "concurrently": "^10.0.7",
+    "jest": "^30.5.2",
+    "supertest": "^7.3.2",
+    "tailwindcss": "^4.3.5"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 20000,
+    "setupFiles": [
+      "<rootDir>/tests/setup.js"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/"
+    ]
+  },
+  "keywords": [
+    "attendance",
+    "qr",
+    "events",
+    "express",
+    "sqlite"
+  ],
+  "license": "MIT"
+}

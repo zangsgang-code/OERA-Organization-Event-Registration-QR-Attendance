@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Events · OERA Organizer</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+
+<!-- OFFICERS & ADVISERS · Events (officers create/edit; advisers view) -->
+<body data-area="staff" data-page="events" class="lg:flex">
+  <aside id="sidebar"></aside>
+
+  <main class="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">
+    <div class="mx-auto max-w-6xl">
+      <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1>Events</h1>
+          <p id="org-line" class="mt-1 text-ash-500"></p>
+        </div>
+        <button id="btn-create" class="btn btn-primary hidden"><span data-icon="plus" class="size-4"></span> Create event</button>
+      </header>
+
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="tabs" id="tabs">
+          <button data-tab="all" class="active">All</button>
+          <button data-tab="approved">Approved</button>
+          <button data-tab="pending">Waiting</button>
+          <button data-tab="rejected">Needs changes</button>
+          <button data-tab="past">Past</button>
+        </div>
+        <div class="relative w-72 max-w-full">
+          <span data-icon="search" class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ash-400"></span>
+          <input id="search" type="search" class="input pl-9" placeholder="Search events…" />
+        </div>
+      </div>
+
+      <section id="grid" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"></section>
+    </div>
+  </main>
+
+  <!-- Create / edit event (officers) -->
+  <dialog id="event-modal" class="modal">
+    <form id="event-form" novalidate>
+      <div class="flex items-center justify-between border-b border-ash-200 px-6 py-4">
+        <h2 id="modal-title">Create event</h2>
+        <button type="button" class="btn btn-icon" data-close aria-label="Close"><span data-icon="x" class="size-4"></span></button>
+      </div>
+      <div class="max-h-[70vh] overflow-y-auto px-6 py-5">
+        <div id="modal-note" class="notice notice-info mb-4 text-sm"></div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="field sm:col-span-2">
+            <label class="label" for="title">Event title</label>
+            <input class="input" id="title" name="title" placeholder="e.g. Intro to Web Development Workshop" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="date">Date</label>
+            <input class="input" id="date" name="date" type="date" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="capacity">Capacity</label>
+            <input class="input" id="capacity" name="capacity" type="number" min="1" value="50" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="startTime">Start time</label>
+            <input class="input" id="startTime" name="startTime" type="time" value="09:00" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="endTime">End time</label>
+            <input class="input" id="endTime" name="endTime" type="time" value="12:00" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field sm:col-span-2">
+            <label class="label" for="venue">Venue</label>
+            <input class="input" id="venue" name="venue" placeholder="e.g. AVR, Main Building" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field sm:col-span-2">
+            <label class="label" for="description">Description</label>
+            <textarea class="input min-h-24" id="description" name="description" placeholder="What should students know or bring?"></textarea>
+          </div>
+        </div>
+        <div class="form-error notice notice-error mt-4 hidden"></div>
+      </div>
+      <div class="flex justify-end gap-2.5 border-t border-ash-200 bg-ash-50 px-6 py-3.5">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="modal-submit">Send for approval</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/staff-events.js" defer></script>
+</body>
+</html>

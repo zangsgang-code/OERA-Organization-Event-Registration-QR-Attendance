@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Login · OERA</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+
+<!-- STUDENT · Login (URL: /login). Officers & advisers use /organizer. -->
+<body data-page="login" class="flex min-h-screen flex-col">
+  <header id="student-header"></header>
+
+  <main class="flex flex-1 items-center justify-center px-5 py-12">
+    <div class="card w-full max-w-md p-7 sm:p-8">
+      <div class="mb-4 grid grid-cols-1 size-11 place-items-center rounded-xl bg-ash-900 text-neo"><span data-icon="ticket"></span></div>
+      <h1>Student login</h1>
+      <p class="mb-6 mt-1 text-ash-500">Log in to register for events and see your QR tickets.</p>
+
+      <form id="login-form" class="space-y-4" novalidate>
+        <div class="field">
+          <label class="label" for="email">School email</label>
+          <div class="relative">
+            <span data-icon="mail" class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ash-400"></span>
+            <input class="input pl-9" id="email" name="email" type="email" autocomplete="username" placeholder="you@school.edu" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="password">Password</label>
+          <div class="relative">
+            <span data-icon="lock" class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ash-400"></span>
+            <input class="input pl-9 pr-10" id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" />
+            <button type="button" class="toggle-pw absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1.5 text-ash-500 hover:bg-sun-soft" data-target="password" aria-label="Show password"></button>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-ash-700"><input type="checkbox" name="remember" class="size-4 accent-neo-ink" /> Keep me logged in</label>
+        <div class="form-error notice notice-error hidden"></div>
+        <button class="btn btn-primary btn-lg w-full" type="submit">Log in</button>
+      </form>
+
+      <p class="mt-5 text-center text-sm text-ash-500">No account yet? <a id="signup-link" href="/signup"><b>Create a student account</b></a></p>
+    </div>
+  </main>
+
+  <footer id="student-footer"></footer>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/auth.js" defer></script>
+</body>
+</html>

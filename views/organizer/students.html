@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Students · OERA Organizer</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+
+<!-- OFFICERS & ADVISERS · Each student's attendance across all approved events -->
+<body data-area="staff" data-page="students" class="lg:flex">
+  <aside id="sidebar"></aside>
+
+  <main class="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">
+    <div class="mx-auto max-w-6xl">
+      <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1>Students</h1>
+          <p id="org-line" class="mt-1 text-ash-500"></p>
+        </div>
+        <button class="btn no-print" id="btn-csv"><span data-icon="download" class="size-4"></span> Export CSV</button>
+      </header>
+
+      <section id="stats" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></section>
+
+      <section class="card mt-5">
+        <div class="card-header">
+          <div class="tabs" id="tabs">
+            <button data-tab="all" class="active">All</button>
+            <button data-tab="perfect">Perfect attendance</button>
+            <button data-tab="noshow">Has no-shows</button>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <div class="w-52"><select class="input" id="sort">
+              <option value="name">Sort: Name (A–Z)</option>
+              <option value="attended">Sort: Most attended</option>
+              <option value="noshows">Sort: Most no-shows</option>
+              <option value="rate">Sort: Lowest attendance</option>
+            </select></div>
+            <div class="relative w-60 max-w-full">
+              <span data-icon="search" class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ash-400"></span>
+              <input id="search" type="search" class="input pl-9" placeholder="Search name or ID…" />
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Student</th><th>Student ID</th><th>Course / Year</th>
+                <th class="text-center">Registered</th><th class="text-center">Attended</th><th class="text-center">No-shows</th>
+                <th>Attendance</th><th>Last check-in</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/staff-students.js" defer></script>
+</body>
+</html>

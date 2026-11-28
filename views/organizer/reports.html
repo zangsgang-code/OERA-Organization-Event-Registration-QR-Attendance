@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reports · OERA Organizer</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+
+<!-- OFFICERS & ADVISERS · Attendance and no-show report per event -->
+<body data-area="staff" data-page="reports" class="lg:flex">
+  <aside id="sidebar"></aside>
+
+  <main class="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">
+    <div class="mx-auto max-w-6xl">
+      <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div class="min-w-0">
+          <h1>Attendance Report</h1>
+          <p id="subtitle" class="mt-1 text-ash-500">Who came and who didn't, per event.</p>
+        </div>
+        <div class="no-print flex flex-wrap items-center gap-2.5">
+          <div class="w-80 max-w-full"><select class="input" id="event-select"></select></div>
+          <button class="btn" id="btn-csv"><span data-icon="download" class="size-4"></span> CSV</button>
+          <button class="btn" id="btn-print"><span data-icon="printer" class="size-4"></span> Print</button>
+        </div>
+      </header>
+
+      <section id="stats" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></section>
+
+      <section class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div class="card p-5">
+          <h2 class="mb-4">Attendance rate</h2>
+          <div class="flex flex-wrap items-center gap-7">
+            <div id="donut" class="grid grid-cols-1 size-36 shrink-0 place-items-center rounded-full">
+              <div id="donut-label" class="grid grid-cols-1 size-26 place-items-center rounded-full bg-white text-2xl font-bold"></div>
+            </div>
+            <div id="legend" class="min-w-[180px] flex-1 space-y-2.5 text-sm"></div>
+          </div>
+        </div>
+        <div class="card p-5">
+          <h2>Arrival times</h2>
+          <p class="text-sm text-ash-500">Check-ins per time slot</p>
+          <div id="arrivals" class="mt-2 flex h-32 items-end gap-1.5"></div>
+        </div>
+      </section>
+
+      <section class="card mt-5">
+        <div class="card-header">
+          <div class="tabs no-print" id="tabs">
+            <button data-tab="all" class="active">All <span id="c-all" class="opacity-70"></span></button>
+            <button data-tab="present">Present <span id="c-present" class="opacity-70"></span></button>
+            <button data-tab="absent"><span id="absent-word">No-show</span> <span id="c-absent" class="opacity-70"></span></button>
+          </div>
+          <div class="no-print relative w-64 max-w-full">
+            <span data-icon="search" class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ash-400"></span>
+            <input id="search" type="search" class="input pl-9" placeholder="Search name or ID…" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>#</th><th>Name</th><th>Student ID</th><th>Course / Year</th><th>Status</th><th>Check-in</th>
+                <th id="th-action" class="no-print text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/staff-reports.js" defer></script>
+</body>
+</html>

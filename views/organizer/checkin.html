@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Check-in Scanner · OERA Officer</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+
+<!--
+  OFFICERS ONLY · Check-in Scanner
+  3 ways: camera scan, scan from an image file, or type the code.
+  The camera needs https or localhost (Render gives you https).
+-->
+<body data-area="staff" data-page="checkin" class="lg:flex">
+  <aside id="sidebar"></aside>
+
+  <main class="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">
+    <div class="mx-auto max-w-6xl">
+      <header class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1>Check-in Scanner</h1>
+          <p class="mt-1 text-ash-500">Scan each student's QR ticket at the entrance.</p>
+        </div>
+        <div class="w-full sm:w-80">
+          <label class="label" for="event-select">Checking in for</label>
+          <select class="input" id="event-select"></select>
+        </div>
+      </header>
+
+      <div id="day-warning" class="notice notice-warn mb-5 hidden"></div>
+
+      <section class="grid grid-cols-1 gap-5 lg:grid-cols-[1.5fr_1fr]">
+        <!-- Scanner -->
+        <div class="card p-5">
+          <div class="relative grid grid-cols-1 aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-ash-900">
+            <div id="reader" class="size-full"></div>
+            <div id="placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-ash-400">
+              <span data-icon="qr" class="mb-3 size-14 opacity-60"></span>
+              <div class="font-semibold text-ash-100">Camera is off</div>
+              <div class="text-sm">Press “Start camera” and point it at a QR ticket.</div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap gap-2.5">
+            <button class="btn btn-primary" id="btn-start"><span data-icon="camera" class="size-4"></span> Start camera</button>
+            <button class="btn hidden" id="btn-stop">Stop camera</button>
+            <label class="btn cursor-pointer" for="file-input"><span data-icon="image" class="size-4"></span> Scan from image</label>
+            <input type="file" id="file-input" accept="image/*" class="hidden" />
+            <div id="file-reader" class="hidden"></div>
+          </div>
+
+          <div class="my-4 flex items-center gap-3 text-xs text-ash-500 before:h-px before:flex-1 before:bg-ash-200 after:h-px after:flex-1 after:bg-ash-200">or type the code</div>
+
+          <form id="manual-form" class="flex gap-2.5">
+            <input class="input font-mono uppercase" id="manual-code" placeholder="OERA-XXXX-XXXX" autocomplete="off" />
+            <button class="btn btn-primary" type="submit">Check in</button>
+          </form>
+        </div>
+
+        <!-- Result + counter -->
+        <div class="space-y-5">
+          <div id="result" class="flex min-h-[220px] flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-ash-200 p-6 text-center text-ash-500">
+            <span data-icon="scan" class="mb-1 size-10 opacity-50"></span>
+            <h3 class="font-semibold text-ash-700">Waiting for a scan…</h3>
+            <p class="text-sm">Results appear here instantly.</p>
+          </div>
+
+          <div class="card p-5">
+            <div class="flex items-end justify-between">
+              <div>
+                <div class="text-sm font-medium text-ash-500">Checked in</div>
+                <div><span id="c-present" class="text-4xl font-bold tracking-tight">0</span> <span class="text-ash-500">/ <span id="c-total">0</span> registered</span></div>
+              </div>
+              <a class="btn btn-sm" id="report-link" href="/organizer/reports">View report</a>
+            </div>
+            <div class="bar green mt-3"><span id="c-bar" style="width:0%"></span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3 class="font-semibold">Latest check-ins</h3></div>
+            <ul id="recent"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/vendor/html5-qrcode.min.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/staff-checkin.js" defer></script>
+</body>
+</html>

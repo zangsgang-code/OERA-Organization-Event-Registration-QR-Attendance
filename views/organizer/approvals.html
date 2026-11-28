@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Approvals · OERA Adviser</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+
+<!-- ADVISERS ONLY · Approve or reject events created by officers -->
+<body data-area="staff" data-page="approvals" class="lg:flex">
+  <aside id="sidebar"></aside>
+
+  <main class="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">
+    <div class="mx-auto max-w-4xl">
+      <header class="mb-6">
+        <h1>Approvals</h1>
+        <p class="mt-1 text-ash-500">Officers' events wait here. Students can only see and register for events you approve.</p>
+      </header>
+
+      <h2 class="mb-3">Waiting for your review <span id="count" class="text-ash-500"></span></h2>
+      <section id="pending" class="space-y-4"></section>
+
+      <h2 class="mb-3 mt-10">Recently reviewed</h2>
+      <section class="card"><ul id="history"></ul></section>
+    </div>
+  </main>
+
+  <!-- Reject (request changes) -->
+  <dialog id="reject-modal" class="modal w-[min(520px,94vw)]">
+    <form id="reject-form" novalidate>
+      <div class="border-b border-ash-200 px-6 py-4"><h2>Request changes</h2></div>
+      <div class="px-6 py-5">
+        <p class="mb-3 text-sm text-ash-600">The officers will see your note, fix the event, and resubmit it.</p>
+        <div class="field">
+          <label class="label" for="note">Reason / what to change</label>
+          <textarea class="input min-h-28" id="note" name="note" placeholder="e.g. Please move this to a Saturday and add a faculty chaperone."></textarea>
+          <span class="field-error"></span>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 border-t border-ash-200 bg-ash-50 px-6 py-3.5">
+        <button type="button" class="btn" id="reject-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dark">Send back to officers</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/staff-approvals.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile · OERA</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+
+<!-- STUDENT · Profile + change password (login required) -->
+<body data-page="profile" class="flex min-h-screen flex-col">
+  <header id="student-header"></header>
+
+  <main class="mx-auto w-full max-w-3xl flex-1 space-y-6 px-5 pb-16 pt-7">
+    <div>
+      <h1>My Profile</h1>
+      <p class="mt-1 text-ash-500">This information appears on your QR tickets.</p>
+    </div>
+
+    <section class="card">
+      <div class="card-header"><h2>Profile</h2></div>
+      <form id="profile-form" class="p-5" novalidate>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="field sm:col-span-2">
+            <label class="label" for="fullName">Full name</label>
+            <input class="input" id="fullName" name="fullName" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="course">Course / Program</label>
+            <select class="input" id="course" name="course">
+              <option>BSCS</option><option>BSIT</option><option>BSIS</option><option>BSEMC</option><option>Other</option>
+            </select>
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="yearLevel">Year level</label>
+            <select class="input" id="yearLevel" name="yearLevel">
+              <option value="1">1st year</option><option value="2">2nd year</option>
+              <option value="3">3rd year</option><option value="4">4th year</option><option value="5">5th year</option>
+            </select>
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label">Student ID</label>
+            <input class="input" id="studentNo" disabled />
+          </div>
+          <div class="field">
+            <label class="label">Email (login)</label>
+            <input class="input" id="email" disabled />
+          </div>
+        </div>
+        <div class="mt-5 flex justify-end"><button class="btn btn-primary" type="submit">Save profile</button></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h2>Change password</h2></div>
+      <form id="password-form" class="p-5" novalidate>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="field sm:col-span-2">
+            <label class="label" for="currentPassword">Current password</label>
+            <input class="input" id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="newPassword">New password</label>
+            <input class="input" id="newPassword" name="newPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="newPassword2">Confirm new password</label>
+            <input class="input" id="newPassword2" name="newPassword2" type="password" autocomplete="new-password" />
+            <span class="field-error"></span>
+          </div>
+        </div>
+        <div class="mt-5 flex justify-end"><button class="btn btn-primary" type="submit">Update password</button></div>
+      </form>
+    </section>
+  </main>
+
+  <footer id="student-footer"></footer>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/account.js" defer></script>
+</body>
+</html>

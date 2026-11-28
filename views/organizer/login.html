@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organizer Login · OERA</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+
+<!-- OFFICERS & ADVISERS · Login (URL: /organizer) -->
+<body data-area="staff" data-page="staff-login" class="grid grid-cols-1 min-h-screen lg:grid-cols-[1.05fr_1fr]">
+
+  <!-- Left: brand panel -->
+  <aside class="flex flex-col bg-gradient-to-br from-ash-900 to-ash-800 px-7 py-8 text-white lg:px-12 lg:py-11">
+    <a href="/" class="flex items-center gap-2.5 text-white no-underline hover:no-underline">
+      <span class="grid grid-cols-1 size-9 place-items-center rounded-lg bg-neo text-ash-900"><span data-icon="qr"></span></span>
+      <span class="leading-tight"><b class="block">OERA</b><span class="text-[11px] uppercase tracking-wider text-ash-400">Organizer</span></span>
+    </a>
+
+    <h1 class="mt-10 max-w-md text-3xl font-bold lg:mt-auto lg:text-4xl">Run your org events <span class="text-neo">without paper sheets.</span></h1>
+    <p class="mt-3 max-w-md text-ash-300">For organization officers and advisers.</p>
+
+    <ul class="mb-auto mt-7 space-y-3 max-lg:hidden">
+      <li class="flex items-center gap-3 text-ash-100"><span data-icon="calendar" class="text-neo"></span>Officers create events and share one link</li>
+      <li class="flex items-center gap-3 text-ash-100"><span data-icon="shield" class="text-neo"></span>Advisers approve events before students can register</li>
+      <li class="flex items-center gap-3 text-ash-100"><span data-icon="scan" class="text-neo"></span>Scan each student's one-time QR ticket at the door</li>
+      <li class="flex items-center gap-3 text-ash-100"><span data-icon="chart" class="text-neo"></span>Instant attendance and no-show reports</li>
+    </ul>
+
+    <div class="mt-8 flex flex-wrap items-center gap-3 text-sm text-ash-400 max-lg:hidden">
+      <span>Looking for events to join?</span>
+      <a class="btn btn-sm btn-outline-light" href="/"><span data-icon="calendar" class="size-4"></span> Go to the Student Portal</a>
+    </div>
+  </aside>
+
+  <!-- Right: form -->
+  <main class="flex items-center justify-center px-6 py-10">
+    <div class="w-full max-w-md">
+      <h2 class="text-2xl font-bold">Organizer login</h2>
+      <p class="mb-6 mt-1.5 text-ash-500">Officers and advisers sign in here.</p>
+
+      <form id="login-form" class="space-y-4" novalidate>
+        <div class="field">
+          <label class="label" for="email">Email</label>
+          <div class="relative">
+            <span data-icon="mail" class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ash-400"></span>
+            <input class="input pl-9" id="email" name="email" type="email" autocomplete="username" placeholder="you@school.edu" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="password">Password</label>
+          <div class="relative">
+            <span data-icon="lock" class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ash-400"></span>
+            <input class="input pl-9 pr-10" id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" />
+            <button type="button" class="toggle-pw absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1.5 text-ash-500 hover:bg-sun-soft" data-target="password" aria-label="Show password"></button>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-ash-700"><input type="checkbox" name="remember" class="size-4 accent-neo-ink" /> Keep me logged in</label>
+        <div class="form-error notice notice-error hidden"></div>
+        <button class="btn btn-primary btn-lg w-full" type="submit">Log in</button>
+      </form>
+
+      <p class="mt-5 text-center text-sm text-ash-500">Don't have an account? <a id="signup-link" href="/organizer/signup"><b>Create an account</b></a></p>
+      <p class="mt-2 text-center text-sm text-ash-500 lg:hidden">Student? <a href="/login">Student login</a></p>
+    </div>
+  </main>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/auth.js" defer></script>
+</body>
+</html>

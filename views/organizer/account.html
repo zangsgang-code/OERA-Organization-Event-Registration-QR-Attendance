@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account · OERA Organizer</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+
+<!-- OFFICERS & ADVISERS · Profile + change password + log out -->
+<body data-area="staff" data-page="account" class="lg:flex">
+  <aside id="sidebar"></aside>
+
+  <main class="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">
+    <div class="mx-auto max-w-3xl space-y-6">
+      <header class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1>My Account</h1>
+          <p class="mt-1 text-ash-500">Your profile and password.</p>
+        </div>
+        <button class="btn btn-dark" id="btn-logout"><span data-icon="logout" class="size-4"></span> Log out</button>
+      </header>
+
+      <section class="card">
+        <div class="card-header"><h2>Profile</h2></div>
+        <form id="profile-form" class="p-5" novalidate>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="field">
+              <label class="label" for="fullName">Full name</label>
+              <input class="input" id="fullName" name="fullName" />
+              <span class="field-error"></span>
+            </div>
+            <div class="field">
+              <label class="label" for="position">Position</label>
+              <select class="input" id="position" name="position">
+                <option>President</option><option>Vice President</option><option>Secretary</option>
+                <option>Treasurer</option><option>Auditor</option><option>Committee Head</option>
+                <option>Faculty Adviser</option><option>Member</option>
+              </select>
+              <span class="field-error"></span>
+            </div>
+            <div class="field"><label class="label">Email (login)</label><input class="input" id="email" disabled /></div>
+            <div class="field"><label class="label">Role</label><input class="input" id="role" disabled /></div>
+            <div class="field sm:col-span-2">
+              <label class="label">Organization</label>
+              <input class="input" id="organization" disabled />
+              <span class="hint">Every officer and adviser of this organization shares the same events.</span>
+            </div>
+          </div>
+          <div class="mt-5 flex justify-end"><button class="btn btn-primary" type="submit">Save profile</button></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header"><h2>Change password</h2></div>
+        <form id="password-form" class="p-5" novalidate>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="field sm:col-span-2">
+              <label class="label" for="currentPassword">Current password</label>
+              <input class="input" id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" />
+              <span class="field-error"></span>
+            </div>
+            <div class="field">
+              <label class="label" for="newPassword">New password</label>
+              <input class="input" id="newPassword" name="newPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+              <span class="field-error"></span>
+            </div>
+            <div class="field">
+              <label class="label" for="newPassword2">Confirm new password</label>
+              <input class="input" id="newPassword2" name="newPassword2" type="password" autocomplete="new-password" />
+              <span class="field-error"></span>
+            </div>
+          </div>
+          <div class="mt-5 flex justify-end"><button class="btn btn-primary" type="submit">Update password</button></div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/account.js" defer></script>
+</body>
+</html>

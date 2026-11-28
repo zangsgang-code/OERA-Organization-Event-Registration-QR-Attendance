@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Student Account · OERA</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+
+<!-- STUDENT · Sign up (URL: /signup) -->
+<body data-page="signup" class="flex min-h-screen flex-col">
+  <header id="student-header"></header>
+
+  <main class="flex flex-1 items-center justify-center px-5 py-12">
+    <div class="card w-full max-w-xl p-7 sm:p-8">
+      <h1>Create your student account</h1>
+      <p class="mb-6 mt-1 text-ash-500">You only do this once. Then registering for any event is one click.</p>
+
+      <form id="signup-form" novalidate>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="field sm:col-span-2">
+            <label class="label" for="fullName">Full name</label>
+            <input class="input" id="fullName" name="fullName" autocomplete="name" placeholder="Juan Dela Cruz" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="studentNo">Student ID</label>
+            <input class="input" id="studentNo" name="studentNo" placeholder="2023-12345" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="email">School email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@school.edu" />
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="course">Course / Program</label>
+            <select class="input" id="course" name="course">
+              <option value="">Select…</option>
+              <option>BSCS</option><option>BSIT</option><option>BSIS</option><option>BSEMC</option><option>Other</option>
+            </select>
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="yearLevel">Year level</label>
+            <select class="input" id="yearLevel" name="yearLevel">
+              <option value="">Select…</option>
+              <option value="1">1st year</option><option value="2">2nd year</option>
+              <option value="3">3rd year</option><option value="4">4th year</option><option value="5">5th year</option>
+            </select>
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="password">Password</label>
+            <div class="relative">
+              <input class="input pr-10" id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+              <button type="button" class="toggle-pw absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1.5 text-ash-500 hover:bg-sun-soft" data-target="password" aria-label="Show password"></button>
+            </div>
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="label" for="password2">Confirm password</label>
+            <input class="input" id="password2" name="password2" type="password" autocomplete="new-password" placeholder="Type it again" />
+            <span class="field-error"></span>
+          </div>
+        </div>
+        <div class="form-error notice notice-error mt-4 hidden"></div>
+        <button class="btn btn-primary btn-lg mt-5 w-full" type="submit">Create account</button>
+      </form>
+
+      <p class="mt-5 text-center text-sm text-ash-500">Already have an account? <a id="login-link" href="/login"><b>Log in</b></a></p>
+    </div>
+  </main>
+
+  <footer id="student-footer"></footer>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/auth.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OERA · Student Portal</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+
+<!-- STUDENT · Home: browse approved upcoming events (public, no login needed) -->
+<body data-page="home" class="flex min-h-screen flex-col">
+  <header id="student-header"></header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 pt-7">
+
+    <!-- Hero -->
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-ash-900 to-ash-800 px-6 py-9 text-white sm:px-10">
+      <div class="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-neo/20 blur-3xl"></div>
+      <div class="text-xs font-bold uppercase tracking-[.14em] text-neo">Organization Event Registration &amp; Attendance</div>
+      <h1 class="mt-3 max-w-2xl text-3xl font-bold sm:text-4xl">Register online. <span class="text-neo">Scan in</span> at the door. No more paper sheets.</h1>
+      <p class="mt-3 max-w-xl text-ash-300">Find events from your school organizations, register with one click, and get a personal QR ticket for check-in.</p>
+
+      <form id="hero-search" class="mt-6 flex max-w-xl gap-2.5">
+        <div class="relative flex-1">
+          <span data-icon="search" class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ash-400"></span>
+          <input id="search" type="search" class="input h-12 border-0 pl-9" placeholder="Search events, organizations or venues…" />
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit">Search</button>
+      </form>
+
+      <div id="hero-stats" class="mt-7 flex flex-wrap gap-8"></div>
+    </section>
+
+    <!-- Logged-in student: next ticket -->
+    <section id="next-ticket" class="mt-5 hidden"></section>
+
+    <!-- Events -->
+    <div class="mb-4 mt-9 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 class="text-xl">Upcoming events</h2>
+        <p class="text-sm text-ash-500">Approved by advisers and open for registration</p>
+      </div>
+      <div id="when-chips" class="flex flex-wrap gap-2">
+        <button class="chip active" data-when="all">All</button>
+        <button class="chip" data-when="today">Today</button>
+        <button class="chip" data-when="week">This week</button>
+        <button class="chip" data-when="later">Later</button>
+      </div>
+    </div>
+    <div id="org-chips" class="mb-5 flex flex-wrap gap-2"></div>
+
+    <section id="event-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></section>
+
+    <!-- How it works -->
+    <h2 class="mb-4 mt-12 text-xl">How it works</h2>
+    <section class="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <div class="card p-6">
+        <div class="mb-3 grid grid-cols-1 size-9 place-items-center rounded-lg bg-ash-900 font-extrabold text-neo">1</div>
+        <h3 class="font-semibold">Create your account</h3>
+        <p class="mt-1 text-sm text-ash-500">Sign up once with your Student ID and school email.</p>
+      </div>
+      <div class="card p-6">
+        <div class="mb-3 grid grid-cols-1 size-9 place-items-center rounded-lg bg-ash-900 font-extrabold text-neo">2</div>
+        <h3 class="font-semibold">Register &amp; get your QR</h3>
+        <p class="mt-1 text-sm text-ash-500">One click per event. Your QR ticket is saved in My Tickets.</p>
+      </div>
+      <div class="card p-6">
+        <div class="mb-3 grid grid-cols-1 size-9 place-items-center rounded-lg bg-ash-900 font-extrabold text-neo">3</div>
+        <h3 class="font-semibold">Scan in at the door</h3>
+        <p class="mt-1 text-sm text-ash-500">Each QR works once, so nobody can sign in for you.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="student-footer"></footer>
+
+  <script src="/js/api.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/pages/student-home.js" defer></script>
+</body>
+</html>
