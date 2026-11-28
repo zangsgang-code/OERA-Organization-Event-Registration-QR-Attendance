@@ -1,0 +1,187 @@
+/* ==========================================================================
+   tailwind.css — Tailwind CSS entry file
+   --------------------------------------------------------------------------
+   Built into public/css/app.css by:   npm run build:css   (or npm run dev)
+   Pages use Tailwind utility classes directly. A few repeated pieces
+   (buttons, cards, inputs, badges) are defined once below with @apply so
+   the HTML stays readable.
+   ========================================================================== */
+
+@import "tailwindcss";
+
+/* Tell Tailwind where class names are used */
+@source "../../views";
+@source "../../public/js";
+
+/* ------------------------------------------------------------------ THEME
+   PRIMARY  = Neo Green   -> neo-*
+   SECONDARY= Grey        -> ash-*
+   BUTTONS & HOVERS = Yellow -> sun-*
+   Use them like: bg-neo, text-neo-ink, bg-ash-900, hover:bg-sun ...      */
+@theme {
+  --color-neo: #39ff14;
+  --color-neo-ink: #128a06;      /* darker green for readable text on white */
+  --color-neo-soft: #ebffe5;
+
+  --color-ash-50: #f3f4f5;
+  --color-ash-100: #eceef0;
+  --color-ash-200: #e2e4e7;
+  --color-ash-300: #c4c8cd;
+  --color-ash-400: #9ba0a6;
+  --color-ash-500: #6b7178;
+  --color-ash-600: #5a6067;
+  --color-ash-700: #3d4248;
+  --color-ash-800: #33373c;
+  --color-ash-900: #1d1f22;
+  --color-ash-950: #17191c;
+
+  --color-sun: #ffd60a;
+  --color-sun-600: #f5c400;
+  --color-sun-soft: #fff8d1;
+
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+}
+
+/* ------------------------------------------------------------------ BASE */
+@layer base {
+  body { @apply bg-ash-50 text-ash-950 antialiased; }
+  a { @apply text-neo-ink; }
+  a:hover { @apply underline decoration-sun decoration-[3px] underline-offset-[3px]; }
+  h1 { @apply text-2xl font-bold tracking-tight; }
+  h2 { @apply text-lg font-semibold; }
+  /* default icon size (components/utilities can override it) */
+  .icon { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+}
+
+/* ------------------------------------------------------------ COMPONENTS */
+@layer components {
+  /* Buttons — yellow is the button color, every button hovers yellow */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-ash-200 bg-white
+           px-4 py-2 text-sm font-semibold text-ash-950 no-underline transition
+           hover:border-sun hover:bg-sun-soft hover:no-underline active:translate-y-px
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn svg { @apply size-4; }
+  .btn-primary { @apply border-sun bg-sun hover:border-sun-600 hover:bg-sun-600; }
+  .btn-dark { @apply border-ash-900 bg-ash-900 text-white hover:border-sun hover:bg-sun hover:text-ash-950; }
+  .btn-outline-light { @apply border-white/30 bg-transparent text-ash-100 hover:border-sun hover:bg-sun hover:text-ash-950; }
+  .btn-danger { @apply text-red-700 hover:border-red-300 hover:bg-red-50; }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+  .btn-lg { @apply px-5 py-3 text-base; }
+  .btn-icon { @apply p-2; }
+
+  /* Cards */
+  .card { @apply rounded-xl border border-ash-200 bg-white shadow-[0_1px_2px_rgba(23,25,28,.05),0_4px_16px_rgba(23,25,28,.05)]; }
+  .card-header { @apply flex flex-wrap items-center justify-between gap-3 border-b border-ash-200 px-5 py-4; }
+
+  /* Form fields */
+  .label { @apply mb-1.5 block text-sm font-semibold text-ash-700; }
+  .input {
+    @apply w-full rounded-lg border border-ash-200 bg-white px-3 py-2.5 text-[15px] text-ash-950
+           placeholder:text-ash-400 focus:border-neo-ink focus:outline-none focus:ring-3 focus:ring-neo/30
+           disabled:bg-ash-50 disabled:text-ash-500;
+  }
+  .field-error { @apply mt-1 hidden text-xs text-red-700; }
+  .field.invalid .field-error { @apply block; }
+  .field.invalid .input { @apply border-red-600; }
+  .hint { @apply mt-1 block text-xs text-ash-500; }
+
+  /* Badges */
+  .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold; }
+  .badge-dot::before { content: ""; @apply size-1.5 rounded-full bg-current; }
+  .badge-grey   { @apply border-ash-200 bg-ash-100 text-ash-700; }
+  .badge-today  { @apply border-ash-900 bg-ash-900 text-neo; }
+  .badge-green  { @apply border-green-200 bg-neo-soft text-neo-ink; }
+  .badge-red    { @apply border-red-200 bg-red-50 text-red-700; }
+  .badge-orange { @apply border-orange-200 bg-orange-50 text-orange-700; }
+  .badge-yellow { @apply border-yellow-300 bg-sun-soft text-yellow-800; }
+
+  /* Progress bar */
+  .bar { @apply h-2 overflow-hidden rounded-full bg-ash-200; }
+  .bar > span { @apply block h-full rounded-full bg-ash-600 transition-all; }
+  .bar.green > span { @apply bg-neo; }
+
+  /* Tabs */
+  .tabs { @apply inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-ash-100 p-1; }
+  .tabs button { @apply shrink-0; }
+  .tabs button { @apply cursor-pointer rounded-md px-3.5 py-1.5 text-sm font-semibold text-ash-500 hover:bg-sun-soft hover:text-ash-950; }
+  .tabs button.active { @apply bg-ash-900 text-neo hover:bg-ash-900; }
+
+  /* Chips (filters) */
+  .chip { @apply cursor-pointer rounded-full border border-ash-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-ash-700 hover:border-sun hover:bg-sun-soft; }
+  .chip.active { @apply border-ash-900 bg-ash-900 text-neo; }
+
+  /* Sidebar links (staff area) */
+  .side-link { @apply flex items-center gap-3 rounded-lg px-2.5 py-2 text-[15px] font-medium text-ash-300 no-underline hover:bg-sun/15 hover:text-sun hover:no-underline; }
+  .side-link svg { @apply size-[18px]; }
+  .side-link.active { @apply bg-neo/10 text-neo shadow-[inset_3px_0_0_var(--color-neo)]; }
+
+  /* Header links (student area) */
+  .top-link { @apply flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-ash-300 no-underline hover:bg-sun hover:text-ash-950 hover:no-underline; }
+  .top-link svg { @apply size-[17px]; }
+  .top-link.active { @apply bg-neo/10 text-neo hover:bg-sun hover:text-ash-950; }
+
+  /* Small calendar date box */
+  .date-chip { @apply w-12 shrink-0 self-start rounded-lg bg-ash-900 py-1 text-center text-white; }
+
+  /* Tables */
+  .table { @apply w-full border-collapse text-sm; }
+  .table th { @apply whitespace-nowrap border-b border-ash-200 bg-ash-50 px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-ash-500; }
+  .table td { @apply border-b border-ash-200 px-4 py-3 align-middle; }
+  .table tr:last-child td { @apply border-b-0; }
+  .table tbody tr:hover { @apply bg-sun-soft; }
+
+  /* Notices */
+  .notice { @apply rounded-lg px-3.5 py-3 text-sm; }
+  .notice-info  { @apply border-l-4 border-neo bg-neo-soft text-ash-700; }
+  .notice-warn  { @apply border-l-4 border-sun bg-sun-soft text-ash-800; }
+  .notice-error { @apply border-l-4 border-red-500 bg-red-50 text-red-800; }
+
+  /* Modal (<dialog>) */
+  .modal { @apply m-auto w-[min(640px,94vw)] rounded-2xl border-0 p-0 shadow-2xl backdrop:bg-ash-950/55; }
+
+  /* Empty state */
+  .empty { @apply px-5 py-10 text-center text-ash-500; }
+  .empty svg { @apply mx-auto mb-2 size-10 opacity-40; }
+  .empty h3 { @apply mb-1 font-semibold text-ash-700; }
+}
+
+/* ------------------------------------------------------------------------
+   THEMED DROPDOWN — browsers draw <select> lists in their own blue, which
+   CSS can't change. ui.js swaps every <select class="input"> for this.     */
+@layer components {
+  .dd { @apply relative min-w-0; }
+  .dd-native { display: none !important; }
+  .dd-btn { @apply flex min-h-[44px] cursor-pointer items-center justify-between gap-2.5 text-left hover:border-sun; }
+  .dd-btn:disabled { @apply cursor-not-allowed hover:border-ash-200; }
+  .dd-value { @apply min-w-0 truncate; }
+  .dd-value .sub { @apply ml-1.5 text-sm font-normal text-ash-500; }
+  .dd-value.placeholder { @apply text-ash-400; }
+  .dd-chevron { @apply size-4 text-ash-500 transition; }
+  .dd.open .dd-btn { @apply border-neo-ink ring-3 ring-neo/30; }
+  .dd.open .dd-chevron { @apply rotate-180; }
+  .dd-menu { @apply absolute inset-x-0 top-[calc(100%+6px)] z-50 m-0 hidden max-h-[300px] list-none overflow-y-auto rounded-xl border border-ash-200 bg-white p-1.5 shadow-xl; }
+  .dd.open .dd-menu { @apply block; }
+  .dd-option { @apply flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm; }
+  .dd-option .txt { @apply min-w-0 flex-1; }
+  .dd-option .txt .sub { @apply block text-xs text-ash-500; }
+  .dd-option .tick { @apply invisible size-4 text-neo-ink; }
+  .dd-option.selected { @apply bg-neo-soft font-semibold; }
+  .dd-option.selected .tick { @apply visible; }
+  .dd-option:hover, .dd-option.active { @apply bg-sun-soft; }
+}
+
+/* ------------------------------------------------------------- SCANNER */
+#reader video { width: 100% !important; height: 100% !important; object-fit: cover; }
+@keyframes scanline { 0%, 100% { top: 20%; } 50% { top: 80%; } }
+.scan-line { animation: scanline 2.2s ease-in-out infinite; }
+@keyframes pop { from { transform: scale(.97); opacity: .6; } to { transform: none; opacity: 1; } }
+.pop { animation: pop .25s ease-out; }
+
+/* ------------------------------------------------------------- PRINT */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
