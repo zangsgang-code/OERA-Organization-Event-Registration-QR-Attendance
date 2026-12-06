@@ -20,6 +20,10 @@ const STAFF = ["officer", "adviser"];
 const studentPage = pageGuard(STUDENT, "/login");
 const staffPage = (roles = STAFF) => pageGuard(roles, "/organizer");
 
+// Password reset (students and organizers share these two pages)
+router.get("/forgot-password", view("forgot-password.html"));
+router.get("/reset-password", view("reset-password.html"));
+
 /* ---------------------------------------------------------- STUDENTS */
 router.get("/", view("student/index.html"));                       // public
 router.get("/events/:id", view("student/event.html"));             // public

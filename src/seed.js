@@ -12,8 +12,7 @@
      council@oera.edu   Officer  — Student Council
    ========================================================================== */
 
-const bcrypt = require("bcryptjs");
-const { isoDate, makeTicketCode } = require("./utils");
+const { isoDate, makeTicketCode, hashPassword } = require("./utils");
 
 const DEMO_PASSWORD = "demo1234";
 
@@ -24,7 +23,7 @@ function at(date, time, plusMinutes = 0) {
 }
 
 function seed(db) {
-  const hash = bcrypt.hashSync(DEMO_PASSWORD, 10); // same demo password for everyone
+  const hash = hashPassword(DEMO_PASSWORD); // same demo password for everyone
 
   const insertOrg = db.prepare("INSERT INTO organizations (name) VALUES (?)");
   const insertUser = db.prepare(`

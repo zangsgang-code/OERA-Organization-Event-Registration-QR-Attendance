@@ -34,7 +34,10 @@
             <button type="button" class="toggle-pw absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1.5 text-ash-500 hover:bg-sun-soft" data-target="password" aria-label="Show password"></button>
           </div>
         </div>
-        <label class="flex items-center gap-2 text-sm text-ash-700"><input type="checkbox" name="remember" class="size-4 accent-neo-ink" /> Keep me logged in</label>
+        <div class="flex items-center justify-between gap-3">
+          <label class="flex items-center gap-2 text-sm text-ash-700"><input type="checkbox" name="remember" class="size-4 accent-neo-ink" /> Keep me logged in</label>
+          <a class="text-sm" href="/forgot-password">Forgot password?</a>
+        </div>
         <div class="form-error notice notice-error hidden"></div>
         <button class="btn btn-primary btn-lg w-full" type="submit">Log in</button>
       </form>

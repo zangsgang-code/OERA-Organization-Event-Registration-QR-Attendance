@@ -6,6 +6,7 @@
    ========================================================================== */
 
 const { HttpError } = require("../utils");
+const { passwordFingerprint } = require("../invites");
 
 // Turn a database row into the safe object sent to the browser (no password!)
 function publicUser(row) {
@@ -36,8 +37,10 @@ function loadUser(db) {
     const id = req.session && req.session.userId;
     if (id) {
       const row = findUser.get(id);
-      if (row) req.user = publicUser(row);
-      else req.session = null; // account was deleted -> log out
+      // The cookie also carries a fingerprint of the password it was issued for,
+      // so changing or resetting the password logs out every other device.
+      if (row && req.session.pv === passwordFingerprint(row.password_hash)) req.user = publicUser(row);
+      else req.session = null; // account deleted or password changed -> log out
     }
     next();
   };

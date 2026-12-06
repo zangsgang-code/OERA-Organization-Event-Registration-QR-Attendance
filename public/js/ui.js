@@ -171,8 +171,17 @@ const UI = {
     catch { prompt("Copy this:", text); }
   },
 
+  // One CSV cell. Text that starts with = + - @ (or a tab / line break) would be run
+  // as a formula by Excel / Sheets, so it gets a leading ' (a student can type
+  // anything as their name). Real numbers are left alone.
+  csvCell(v) {
+    let s = String(v ?? "");
+    if (typeof v !== "number" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  },
+
   downloadCSV(filename, rows) {
-    const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const csv = rows.map((r) => r.map(UI.csvCell).join(",")).join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     a.download = filename;

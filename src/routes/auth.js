@@ -4,11 +4,14 @@
    --------------------------------------------------------------------------
    POST /signup/student      create a student account (+ logs in)
    POST /signup/staff        create an officer or adviser account (+ logs in)
+                             joining an organization needs its invite code
    POST /login               { email, password, remember }
    POST /logout
    GET  /me                  { user } (user is null when logged out)
    PUT  /me                  update profile
    PUT  /password            { currentPassword, newPassword }
+   POST /forgot              { email }  e-mails a reset link
+   POST /reset               { token, password }
    GET  /organizations       list of organizations (for the sign-up form)
    ========================================================================== */
 
@@ -16,7 +19,9 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const rateLimit = require("express-rate-limit");
 const { requireRole, publicUser, homeFor } = require("../middleware/auth");
-const { isEmail, text, HttpError } = require("../utils");
+const { isEmail, text, HttpError, hashPassword, passwordProblem } = require("../utils");
+const { checkInviteCode, makeResetToken, readResetToken, passwordFingerprint } = require("../invites");
+const { appUrl } = require("../notify");
 
 const router = express.Router();
 
@@ -24,13 +29,16 @@ const COURSES = ["BSCS", "BSIT", "BSIS", "BSEMC", "Other"];
 const POSITIONS = ["President", "Vice President", "Secretary", "Treasurer", "Auditor",
                    "Committee Head", "Faculty Adviser", "Member"];
 
-// Max 20 login/sign-up attempts per 15 minutes per IP (off during tests)
-const limiter = rateLimit({
+// Per-IP limits (off during tests)
+const limit = (max, message) => rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 20,
+  limit: max,
   skip: () => process.env.NODE_ENV === "test",
-  message: { error: "Too many attempts. Please wait a few minutes and try again." },
+  message: { error: message },
 });
+const loginLimiter = limit(40, "Too many attempts. Please wait a few minutes and try again.");
+const signupLimiter = limit(15, "Too many sign-up attempts. Please wait a few minutes and try again.");
+const forgotLimiter = limit(8, "Too many requests. Please wait a few minutes and try again.");
 
 function getUserRow(db, id) {
   return db.prepare(`
@@ -39,8 +47,10 @@ function getUserRow(db, id) {
     WHERE u.id = ?`).get(id);
 }
 
-function logIn(req, userId, remember = false) {
-  req.session.userId = userId;
+function logIn(req, row, remember = false) {
+  req.session.userId = row.id;
+  // Changes with the password, so changing it logs out every other device
+  req.session.pv = passwordFingerprint(row.password_hash);
   // "Remember me" keeps the cookie for 30 days; otherwise it ends with the browser
   req.sessionOptions.maxAge = remember ? 30 * 24 * 60 * 60 * 1000 : undefined;
 }
@@ -52,9 +62,11 @@ function validate(checks) {
   if (Object.keys(fields).length) throw new HttpError(400, "Please fix the highlighted fields.", fields);
 }
 
+const pwCheck = (password, email) => ["password", passwordProblem(password, email), passwordProblem(password, email)];
+
 /* --------------------------------------------------------- sign up */
 
-router.post("/signup/student", limiter, (req, res) => {
+router.post("/signup/student", signupLimiter, (req, res) => {
   const db = req.app.locals.db;
   const b = req.body || {};
   const v = {
@@ -71,7 +83,7 @@ router.post("/signup/student", limiter, (req, res) => {
     ["email", !isEmail(v.email), "Please enter a valid email."],
     ["course", !COURSES.includes(v.course), "Please choose your course."],
     ["yearLevel", !(v.yearLevel >= 1 && v.yearLevel <= 5), "Please choose your year level."],
-    ["password", v.password.length < 8, "Password must be at least 8 characters."],
+    pwCheck(v.password, v.email),
   ]);
   if (db.prepare("SELECT 1 FROM users WHERE email = ?").get(v.email)) {
     throw new HttpError(409, "An account with this email already exists.", { email: "Email already registered." });
@@ -80,18 +92,28 @@ router.post("/signup/student", limiter, (req, res) => {
     throw new HttpError(409, "This Student ID already has an account.", { studentNo: "Student ID already registered." });
   }
 
+  const hash = hashPassword(v.password);
   const id = db.prepare(`
     INSERT INTO users (role, full_name, email, password_hash, student_no, course, year_level)
     VALUES ('student', ?, ?, ?, ?, ?, ?)`)
-    .run(v.fullName, v.email, bcrypt.hashSync(v.password, 10), v.studentNo, v.course, v.yearLevel).lastInsertRowid;
+    .run(v.fullName, v.email, hash, v.studentNo, v.course, v.yearLevel).lastInsertRowid;
 
-  logIn(req, id);
+  logIn(req, { id, password_hash: hash });
   const user = publicUser(getUserRow(db, id));
   res.status(201).json({ user, redirect: homeFor(user) });
 });
 
-router.post("/signup/staff", limiter, (req, res) => {
+/*
+  Officer / adviser sign-up.
+  - Joining an EXISTING organization needs that organization's invite code
+    (advisers get the codes on their Account page). Without it, anybody could
+    make themselves an adviser of any club.
+  - Creating a NEW organization is only for advisers, and when the server has
+    ORG_SIGNUP_KEY set, that key must be typed in the same code box.
+*/
+router.post("/signup/staff", signupLimiter, (req, res) => {
   const db = req.app.locals.db;
+  const { inviteSecret, orgSignupKey } = req.app.locals;
   const b = req.body || {};
   const v = {
     role: b.role,
@@ -99,6 +121,7 @@ router.post("/signup/staff", limiter, (req, res) => {
     email: text(b.email, 120).toLowerCase(),
     organization: text(b.organization, 100),
     position: text(b.position, 50),
+    inviteCode: text(b.inviteCode, 60),
     password: typeof b.password === "string" ? b.password : "",
   };
   validate([
@@ -107,41 +130,69 @@ router.post("/signup/staff", limiter, (req, res) => {
     ["email", !isEmail(v.email), "Please enter a valid email."],
     ["organization", v.organization.length < 2, "Please enter your organization."],
     ["position", !POSITIONS.includes(v.position), "Please choose your position."],
-    ["password", v.password.length < 8, "Password must be at least 8 characters."],
+    pwCheck(v.password, v.email),
   ]);
   if (db.prepare("SELECT 1 FROM users WHERE email = ?").get(v.email)) {
     throw new HttpError(409, "An account with this email already exists.", { email: "Email already registered." });
   }
 
+  const existing = db.prepare("SELECT id FROM organizations WHERE name = ?").get(v.organization);
+  if (existing) {
+    if (!v.inviteCode) {
+      throw new HttpError(403, "This organization already exists. Ask its adviser for the invite code.",
+        { inviteCode: "Enter the invite code from your adviser." });
+    }
+    if (!checkInviteCode(inviteSecret, existing.id, v.role, v.inviteCode)) {
+      throw new HttpError(403, "That invite code is not valid for this organization and role.",
+        { inviteCode: "Invite code is not valid for this role." });
+    }
+  } else {
+    if (v.role !== "adviser") {
+      throw new HttpError(403, "Only an adviser can register a new organization. Ask your adviser to sign up first.",
+        { role: "Only an adviser can start a new organization." });
+    }
+    if (orgSignupKey && v.inviteCode !== orgSignupKey) {
+      throw new HttpError(403, "A registration key is needed to start a new organization.",
+        { inviteCode: "Enter the registration key from the OERA administrator." });
+    }
+  }
+
+  const hash = hashPassword(v.password);
   const create = db.transaction(() => {
-    // Use the existing organization (case-insensitive) or create a new one
     let org = db.prepare("SELECT id FROM organizations WHERE name = ?").get(v.organization);
     if (!org) org = { id: db.prepare("INSERT INTO organizations (name) VALUES (?)").run(v.organization).lastInsertRowid };
     return db.prepare(`
       INSERT INTO users (role, full_name, email, password_hash, organization_id, position)
       VALUES (?, ?, ?, ?, ?, ?)`)
-      .run(v.role, v.fullName, v.email, bcrypt.hashSync(v.password, 10), org.id, v.position).lastInsertRowid;
+      .run(v.role, v.fullName, v.email, hash, org.id, v.position).lastInsertRowid;
   });
   const id = create();
 
-  logIn(req, id);
+  logIn(req, { id, password_hash: hash });
   const user = publicUser(getUserRow(db, id));
   res.status(201).json({ user, redirect: homeFor(user) });
 });
 
 /* --------------------------------------------------------- log in / out */
 
-router.post("/login", limiter, (req, res) => {
-  const db = req.app.locals.db;
+router.post("/login", loginLimiter, (req, res) => {
+  const { db, lockout } = req.app.locals;
   const email = text(req.body?.email, 120).toLowerCase();
   const password = typeof req.body?.password === "string" ? req.body.password : "";
-  const row = db.prepare("SELECT id, password_hash FROM users WHERE email = ?").get(email);
 
+  const locked = lockout.lockedMinutes(email);
+  if (locked) {
+    throw new HttpError(429, `Too many wrong passwords. Try again in ${locked} minute${locked === 1 ? "" : "s"}, or reset your password.`);
+  }
+
+  const row = db.prepare("SELECT id, password_hash FROM users WHERE email = ?").get(email);
   // Same message for "no such email" and "wrong password" (don't leak which)
   if (!row || !bcrypt.compareSync(password, row.password_hash)) {
+    lockout.fail(email);
     throw new HttpError(401, "Incorrect email or password.");
   }
-  logIn(req, row.id, !!req.body.remember);
+  lockout.clear(email);
+  logIn(req, row, !!req.body.remember);
   const user = publicUser(getUserRow(db, row.id));
   res.json({ user, redirect: homeFor(user) });
 });
@@ -180,12 +231,52 @@ router.put("/me", requireRole(), (req, res) => {
 router.put("/password", requireRole(), (req, res) => {
   const db = req.app.locals.db;
   const { currentPassword = "", newPassword = "" } = req.body || {};
-  const row = db.prepare("SELECT password_hash FROM users WHERE id = ?").get(req.user.id);
+  const row = db.prepare("SELECT id, password_hash FROM users WHERE id = ?").get(req.user.id);
   validate([
     ["currentPassword", !bcrypt.compareSync(String(currentPassword), row.password_hash), "Current password is incorrect."],
-    ["newPassword", String(newPassword).length < 8, "New password must be at least 8 characters."],
+    ["newPassword", passwordProblem(String(newPassword), req.user.email), passwordProblem(String(newPassword), req.user.email)],
   ]);
-  db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(bcrypt.hashSync(String(newPassword), 10), req.user.id);
+  const hash = hashPassword(String(newPassword));
+  db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hash, req.user.id);
+  // Keep THIS browser logged in; every other session stops working
+  req.session.pv = passwordFingerprint(hash);
+  res.json({ ok: true });
+});
+
+/* --------------------------------------------------------- forgot / reset */
+
+const FORGOT_REPLY = { ok: true, message: "If that email has an account, a reset link is on its way." };
+
+router.post("/forgot", forgotLimiter, (req, res) => {
+  const { db, inviteSecret, notify } = req.app.locals;
+  const email = text(req.body?.email, 120).toLowerCase();
+  const user = isEmail(email) && db.prepare("SELECT id, full_name, email, password_hash FROM users WHERE email = ?").get(email);
+  if (user) {
+    const base = appUrl(req);
+    if (!base) {
+      console.error("Password reset skipped: set PUBLIC_URL so reset links can be built.");
+    } else {
+      notify.passwordReset(user, `${base}/reset-password?token=${makeResetToken(inviteSecret, user)}`);
+    }
+  }
+  // Same answer whether or not the account exists
+  res.json(FORGOT_REPLY);
+});
+
+router.post("/reset", forgotLimiter, (req, res) => {
+  const { db, inviteSecret } = req.app.locals;
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  const bad = new HttpError(400, "This reset link is invalid or has expired. Please request a new one.");
+
+  const t = readResetToken(inviteSecret, req.body?.token);
+  if (!t) throw bad;
+  const user = db.prepare("SELECT id, email, password_hash FROM users WHERE id = ?").get(t.uid);
+  // The link only works while the password is still the one it was made for
+  if (!user || passwordFingerprint(user.password_hash) !== t.pv) throw bad;
+
+  validate([["password", passwordProblem(password, user.email), passwordProblem(password, user.email)]]);
+  db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(password), user.id);
+  req.app.locals.lockout.clear(user.email);
   res.json({ ok: true });
 });
 
