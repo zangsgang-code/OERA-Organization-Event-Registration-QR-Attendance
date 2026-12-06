@@ -200,6 +200,10 @@ Each test file uses a fresh **in-memory** SQLite database with the demo data.
 | `tests/events.test.js` | public visibility, who can create, approval workflow, edit/delete rules |
 | `tests/checkin.test.js` | register, full/duplicate, QR access, ok/duplicate/invalid/wrong-event, manual/undo, reports |
 | `tests/pages.test.js` | page access per role, redirects, 404s, security headers |
+| `tests/security.test.js` | password rules, login lockout, sessions after a password change, forgot/reset, cross-site check, production secret, e-mail notifications |
+| `tests/csv.test.js` | spreadsheet-formula protection in CSV downloads |
+
+`npm run lint` checks the code with ESLint; the same two commands run on every push in GitHub Actions (`.github/workflows/ci.yml`).
 
 ---
 
@@ -224,11 +228,30 @@ Each test file uses a fresh **in-memory** SQLite database with the demo data.
 | `SESSION_SECRET` | dev value | Signs the login cookie — **must** be set in production |
 | `TZ` | `Asia/Taipei` | Time zone used for "today / upcoming / ended" |
 | `DB_FILE` | `./data/oera.db` | SQLite file location |
-| `SEED_DEMO` | `true` | Load demo data when the database is empty |
+| `SEED_DEMO` | `true` (`false` on Render) | Load demo data when the database is empty. The demo accounts share a public password, so keep it off on a real site |
+| `ORG_SIGNUP_KEY` | empty | When set, starting a **new** organization needs this key (typed in the sign-up code box) |
+| `INVITE_SALT` | empty | Change it to invalidate every invite code at once |
+| `PUBLIC_URL` | — | Public address of the site (e.g. `https://oera.onrender.com`), used for links in e-mails. Required in production for password reset |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `SMTP_SECURE` | — | Mail server. Without `SMTP_HOST` e-mails are only printed to the server log |
+| `MAIL_FROM` | `OERA <no-reply@oera.local>` | The "From" address of e-mails |
 
 Locally you can copy `.env.example` to `.env`; `npm start` / `npm run dev` load it automatically.
 
 ---
+
+## 🔐 Accounts, invites & e-mail
+
+- **Students** sign up freely. **Officers and advisers** need an **invite code** to join an existing
+  organization: each adviser sees the officer and adviser codes of their organization on the
+  **Account** page and shares them. The codes are derived from `SESSION_SECRET`, so they need no
+  database table (and change if the secret or `INVITE_SALT` changes).
+- **Starting a new organization** is only for advisers (and needs `ORG_SIGNUP_KEY` when it is set).
+- **Passwords:** at least 8 characters with a letter and a number. After 8 wrong tries an account is
+  locked for up to 15 minutes. Changing or resetting a password logs out every other device.
+- **Forgot password:** `/forgot-password` e-mails a one-hour, single-use link (needs `PUBLIC_URL`
+  and SMTP settings in production).
+- **E-mails sent:** registration confirmation, "needs your review" (advisers), approved / sent-back
+  (officers), event changed / cancelled (registered students).
 
 ## 🛠 Troubleshooting
 

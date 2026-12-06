@@ -18,11 +18,11 @@ if (process.env.SEED_DEMO !== "false" && seedIfEmpty(db)) {
   console.log("✔ Empty database — demo data loaded (password for demo accounts: demo1234)");
 }
 
-if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
-  console.warn("⚠ SESSION_SECRET is not set. Set it in your Render environment variables.");
-}
-
+// createApp() refuses to start in production without SESSION_SECRET
 const app = createApp({ db });
+if (process.env.NODE_ENV === "production" && !process.env.SMTP_HOST) {
+  console.warn("⚠ SMTP_HOST is not set: e-mails (password reset, tickets) are only printed to the log.");
+}
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {

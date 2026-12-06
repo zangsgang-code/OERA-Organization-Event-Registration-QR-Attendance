@@ -13,6 +13,7 @@ const express = require("express");
 const { requireRole } = require("../middleware/auth");
 const { EVENT_SELECT, toEvent, getEvent } = require("../queries");
 const { isoDate, makeTicketCode, text, HttpError } = require("../utils");
+const { appUrl } = require("../notify");
 
 const router = express.Router();
 
@@ -81,6 +82,7 @@ router.post("/:id/register", requireRole("student"), (req, res) => {
     return myTicket(db, req.user, id);
   })();
 
+  req.app.locals.notify.registered(req.user, getEvent(db, id), appUrl(req));
   res.status(201).json({ ticket: result });
 });
 

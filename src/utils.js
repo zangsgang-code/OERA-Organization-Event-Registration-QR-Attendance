@@ -3,6 +3,23 @@
    ========================================================================== */
 
 const crypto = require("crypto");
+const bcrypt = require("bcryptjs");
+
+/* ---------------------------------------------------------- passwords */
+
+// bcrypt cost: 12 in real use, 4 in tests so the suite stays fast
+const BCRYPT_ROUNDS = process.env.NODE_ENV === "test" ? 4 : 12;
+const hashPassword = (pw) => bcrypt.hashSync(pw, BCRYPT_ROUNDS);
+
+// Returns a message when the password is not acceptable, otherwise null.
+// bcrypt only reads the first 72 bytes, so longer passwords are refused.
+function passwordProblem(pw, email = "") {
+  if (typeof pw !== "string" || pw.length < 8) return "Password must be at least 8 characters.";
+  if (Buffer.byteLength(pw) > 72) return "Password can be at most 72 characters.";
+  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return "Password needs at least one letter and one number.";
+  if (email && pw.toLowerCase() === String(email).toLowerCase()) return "Password can't be the same as your email.";
+  return null;
+}
 
 /* ------------------------------------------------------------- dates */
 
@@ -49,4 +66,7 @@ class HttpError extends Error {
   }
 }
 
-module.exports = { isoDate, timeStatus, makeTicketCode, isEmail, isDate, isTime, text, HttpError };
+module.exports = {
+  isoDate, timeStatus, makeTicketCode, isEmail, isDate, isTime, text, HttpError,
+  hashPassword, passwordProblem,
+};

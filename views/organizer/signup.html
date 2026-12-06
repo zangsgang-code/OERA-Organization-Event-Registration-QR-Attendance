@@ -66,7 +66,13 @@
             <label class="label" for="organization">Organization</label>
             <input class="input" id="organization" name="organization" list="org-list" placeholder="e.g. Computer Science Society" />
             <datalist id="org-list"></datalist>
-            <span class="hint">Pick an existing organization or type a new one.</span>
+            <span class="hint">Pick an existing organization, or type a new name if you are an adviser starting one.</span>
+            <span class="field-error"></span>
+          </div>
+          <div class="field sm:col-span-2">
+            <label class="label" for="inviteCode" id="invite-label">Invite code</label>
+            <input class="input font-mono uppercase" id="inviteCode" name="inviteCode" autocomplete="off" placeholder="ABCDE-FGHJK" />
+            <span class="hint" id="invite-hint">Joining an existing organization? Ask its adviser for the code (it is on their Account page).</span>
             <span class="field-error"></span>
           </div>
           <div class="field">
@@ -87,7 +93,7 @@
           <div class="field">
             <label class="label" for="password">Password</label>
             <div class="relative">
-              <input class="input pr-10" id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+              <input class="input pr-10" id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters, a letter and a number" />
               <button type="button" class="toggle-pw absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1.5 text-ash-500 hover:bg-sun-soft" data-target="password" aria-label="Show password"></button>
             </div>
             <span class="field-error"></span>

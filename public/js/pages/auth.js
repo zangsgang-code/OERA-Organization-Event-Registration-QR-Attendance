@@ -71,5 +71,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (orgList) {
     const { organizations } = await api.get("/api/auth/organizations");
     orgList.innerHTML = organizations.map((o) => `<option value="${UI.esc(o.name)}">`).join("");
+
+    // The code box means different things for an existing and a new organization
+    const orgInput = $("#organization"), hint = $("#invite-hint"), label = $("#invite-label");
+    const explain = () => {
+      const exists = organizations.some((o) => o.name.toLowerCase() === orgInput.value.trim().toLowerCase());
+      const role = $("[name=role]:checked")?.value;
+      if (exists) {
+        label.textContent = "Invite code";
+        hint.textContent = `Required to join this organization as ${role === "adviser" ? "an adviser" : "an officer"}. Ask your adviser — the code is on their Account page.`;
+      } else {
+        label.textContent = "Registration key";
+        hint.textContent = role === "adviser"
+          ? "Starting a new organization? Enter the registration key from the OERA administrator if your school uses one."
+          : "Only an adviser can start a new organization. Ask your adviser to sign up first.";
+      }
+    };
+    orgInput?.addEventListener("input", explain);
+    document.querySelectorAll("[name=role]").forEach((r) => r.addEventListener("change", explain));
+    explain();
   }
 });

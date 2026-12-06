@@ -2,10 +2,10 @@
    auth.test.js — sign up, log in, log out, profile, password
    ========================================================================== */
 
-const { request, makeApp, loginAs } = require("./helpers");
+const { request, makeApp, loginAs, inviteFor } = require("./helpers");
 
-let app;
-beforeEach(() => ({ app } = makeApp()));
+let app, db;
+beforeEach(() => ({ app, db } = makeApp()));
 
 const newStudent = {
   fullName: "Maria Clara",
@@ -45,17 +45,49 @@ describe("Student sign up", () => {
 });
 
 describe("Officer / adviser sign up", () => {
-  test("joins an existing organization (case-insensitive)", async () => {
-    const res = await request(app).post("/api/auth/signup/staff").send({
-      role: "officer", fullName: "Jose Rizal", email: "jose@school.edu",
-      organization: "computer science society", position: "Treasurer", password: "Secret123",
-    });
+  const OFFICER = {
+    role: "officer", fullName: "Jose Rizal", email: "jose@school.edu",
+    organization: "computer science society", position: "Treasurer", password: "Secret123",
+  };
+
+  test("joins an existing organization with its invite code (case-insensitive name)", async () => {
+    const inviteCode = inviteFor(app, db, "Computer Science Society", "officer");
+    const res = await request(app).post("/api/auth/signup/staff").send({ ...OFFICER, inviteCode });
     expect(res.status).toBe(201);
     expect(res.body.user.organization.name).toBe("Computer Science Society");
     expect(res.body.redirect).toBe("/organizer/dashboard");
   });
 
-  test("creates a new organization", async () => {
+  test("the invite code can be typed loosely (lower case, no dash)", async () => {
+    const code = inviteFor(app, db, "Computer Science Society", "officer").replace("-", "").toLowerCase();
+    const res = await request(app).post("/api/auth/signup/staff").send({ ...OFFICER, inviteCode: ` ${code} ` });
+    expect(res.status).toBe(201);
+  });
+
+  test("joining an existing organization WITHOUT a code is refused", async () => {
+    const res = await request(app).post("/api/auth/signup/staff").send(OFFICER);
+    expect(res.status).toBe(403);
+    expect(res.body.fields.inviteCode).toBeDefined();
+    expect(db.prepare("SELECT 1 FROM users WHERE email = ?").get("jose@school.edu")).toBeUndefined();
+  });
+
+  test("a wrong code, or the officer code used for an adviser account, is refused", async () => {
+    const wrong = await request(app).post("/api/auth/signup/staff").send({ ...OFFICER, inviteCode: "AAAAA-BBBBB" });
+    expect(wrong.status).toBe(403);
+
+    const officerCode = inviteFor(app, db, "Computer Science Society", "officer");
+    const asAdviser = await request(app).post("/api/auth/signup/staff")
+      .send({ ...OFFICER, role: "adviser", position: "Faculty Adviser", inviteCode: officerCode });
+    expect(asAdviser.status).toBe(403);
+  });
+
+  test("a code for another organization does not work", async () => {
+    const other = inviteFor(app, db, "Student Council", "officer");
+    const res = await request(app).post("/api/auth/signup/staff").send({ ...OFFICER, inviteCode: other });
+    expect(res.status).toBe(403);
+  });
+
+  test("an adviser creates a new organization", async () => {
     const res = await request(app).post("/api/auth/signup/staff").send({
       role: "adviser", fullName: "Dr. Ana Reyes", email: "ana@school.edu",
       organization: "Math Club", position: "Faculty Adviser", password: "Secret123",
@@ -65,12 +97,43 @@ describe("Officer / adviser sign up", () => {
     expect(orgs.body.organizations.map((o) => o.name)).toContain("Math Club");
   });
 
+  test("an officer cannot start a new organization", async () => {
+    const res = await request(app).post("/api/auth/signup/staff").send({
+      role: "officer", fullName: "Pedro", email: "pedro@school.edu",
+      organization: "Chess Club", position: "President", password: "Secret123",
+    });
+    expect(res.status).toBe(403);
+  });
+
+  test("a new organization needs ORG_SIGNUP_KEY when the server sets one", async () => {
+    ({ app, db } = makeApp({ orgSignupKey: "club-key-1" }));
+    const body = {
+      role: "adviser", fullName: "Dr. Ana Reyes", email: "ana@school.edu",
+      organization: "Math Club", position: "Faculty Adviser", password: "Secret123",
+    };
+    expect((await request(app).post("/api/auth/signup/staff").send(body)).status).toBe(403);
+    expect((await request(app).post("/api/auth/signup/staff").send({ ...body, inviteCode: "nope" })).status).toBe(403);
+    expect((await request(app).post("/api/auth/signup/staff").send({ ...body, inviteCode: "club-key-1" })).status).toBe(201);
+  });
+
   test("only allows officer or adviser roles", async () => {
     const res = await request(app).post("/api/auth/signup/staff").send({
       role: "student", fullName: "Hacker", email: "h@school.edu", organization: "X Club", position: "Member", password: "Secret123",
     });
     expect(res.status).toBe(400);
     expect(res.body.fields.role).toBeDefined();
+  });
+
+  test("advisers can read their organization's invite codes; officers cannot", async () => {
+    const adviser = await loginAs(app, "adviser@oera.edu");
+    const res = await adviser.get("/api/org/invites");
+    expect(res.status).toBe(200);
+    expect(res.body.officer).toBe(inviteFor(app, db, res.body.organization, "officer"));
+    expect(res.body.adviser).toBe(inviteFor(app, db, res.body.organization, "adviser"));
+    expect(res.body.officer).not.toBe(res.body.adviser);
+
+    const officer = await loginAs(app, "officer@oera.edu");
+    expect((await officer.get("/api/org/invites")).status).toBe(403);
   });
 });
 

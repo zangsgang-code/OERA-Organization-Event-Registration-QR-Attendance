@@ -17,8 +17,14 @@ services:
         value: Asia/Taipei
       - key: SESSION_SECRET
         generateValue: true        # Render creates a random secret for you
+      - key: ORG_SIGNUP_KEY
+        generateValue: true        # needed to register a NEW organization (see Render > Environment)
+      - key: PUBLIC_URL
+        sync: false                # e.g. https://oera.onrender.com  (used in e-mail links)
       - key: SEED_DEMO
-        value: "true"
+        value: "false"             # demo accounts share a public password; turn on only for a demo site
+      # E-mail (optional, otherwise messages are only written to the log):
+      # SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_SECURE, MAIL_FROM
       # FREE plan: the disk is temporary, so the database resets on every
       # deploy/restart (demo data is loaded again automatically).
       # To keep data: switch to a paid plan, uncomment the disk below,

@@ -114,6 +114,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   /* ---------------------------------------------------- camera */
+  // Say WHY the camera did not start, so staff know what to fix
+  function cameraProblem(err) {
+    const name = err?.name || "";
+    const msg = String(err?.message || err || "");
+    if (!window.isSecureContext) return "The camera only works on https (or localhost). Open the site with https://.";
+    if (name === "NotAllowedError" || /permission|denied/i.test(msg)) return "Camera permission was blocked. Allow the camera for this site in your browser settings, then try again.";
+    if (name === "NotFoundError" || /no camera|not found|requested device/i.test(msg)) return "No camera was found on this device. Type the ticket code or upload a picture of the QR instead.";
+    if (name === "NotReadableError" || /in use|could not start|not readable/i.test(msg)) return "The camera is busy. Close other apps or tabs that use it, then try again.";
+    return "Could not open the camera. You can still type the ticket code or upload a picture of the QR.";
+  }
+
   let scanner = null;
   $("#btn-start").addEventListener("click", async () => {
     scanner ||= new Html5Qrcode("reader");
@@ -125,7 +136,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       $("#btn-stop").classList.remove("hidden");
     } catch (err) {
       console.error(err);
-      UI.toast("Could not open the camera. Allow camera access (needs https or localhost).", "error");
+      UI.toast(cameraProblem(err), "error");
     }
   });
   $("#btn-stop").addEventListener("click", async () => {

@@ -15,12 +15,14 @@
    POST   /registrations/:id/manual         ✔
    POST   /registrations/:id/undo           ✔
    GET    /students      attendance records ✔         ✔
+   GET    /invites       sign-up invite codes           ✔
    ========================================================================== */
 
 const express = require("express");
 const { requireRole } = require("../middleware/auth");
 const { EVENT_SELECT, toEvent, getEvent, REG_SELECT, toAttendee } = require("../queries");
 const { isoDate, isDate, isTime, text, HttpError } = require("../utils");
+const { inviteCode } = require("../invites");
 
 const router = express.Router();
 const STAFF = ["officer", "adviser"];
@@ -34,6 +36,12 @@ function ownEvent(req, id) {
   if (!event || event.organization.id !== req.user.organization.id) throw new HttpError(404, "Event not found.");
   return event;
 }
+
+const advisersOf = (db, orgId) =>
+  db.prepare("SELECT full_name, email FROM users WHERE organization_id = ? AND role = 'adviser'").all(orgId);
+
+const studentsOf = (db, eventId) => db.prepare(`
+  SELECT u.full_name, u.email FROM registrations r JOIN users u ON u.id = r.user_id WHERE r.event_id = ?`).all(eventId);
 
 function orgEvents(db, orgId) {
   return db.prepare(`${EVENT_SELECT} WHERE e.organization_id = ? ORDER BY e.date, e.start_time`).all(orgId).map(toEvent);
@@ -113,7 +121,9 @@ router.post("/events", requireRole("officer"), (req, res) => {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`)
     .run(req.user.organization.id, v.title, v.description, v.venue, v.date, v.startTime, v.endTime, v.capacity, req.user.id)
     .lastInsertRowid;
-  res.status(201).json({ event: getEvent(db, id) });
+  const created = getEvent(db, id);
+  req.app.locals.notify.needsReview(advisersOf(db, req.user.organization.id), created);
+  res.status(201).json({ event: created });
 });
 
 router.put("/events/:id", requireRole("officer"), (req, res) => {
@@ -134,7 +144,14 @@ router.put("/events/:id", requireRole("officer"), (req, res) => {
                       updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
     WHERE id = ?`)
     .run(v.title, v.description, v.venue, v.date, v.startTime, v.endTime, v.capacity, status, status, event.id);
-  res.json({ event: getEvent(db, event.id) });
+  const updated = getEvent(db, event.id);
+  const { notify } = req.app.locals;
+  if (event.status === "rejected") notify.needsReview(advisersOf(db, req.user.organization.id), updated);
+  else if (event.status === "approved" &&
+           ["title", "venue", "date", "startTime", "endTime"].some((k) => event[k] !== updated[k])) {
+    notify.eventChanged(studentsOf(db, event.id), updated);
+  }
+  res.json({ event: updated });
 });
 
 router.delete("/events/:id", requireRole("officer"), (req, res) => {
@@ -142,7 +159,9 @@ router.delete("/events/:id", requireRole("officer"), (req, res) => {
   const event = ownEvent(req, req.params.id);
   // Keep attendance history safe: events with check-ins can't be deleted
   if (event.stats.present > 0) throw new HttpError(400, "This event already has check-ins, so it can't be deleted.");
+  const students = event.status === "approved" ? studentsOf(db, event.id) : [];
   db.prepare("DELETE FROM events WHERE id = ?").run(event.id);
+  req.app.locals.notify.eventDeleted(students, event);
   res.json({ ok: true });
 });
 
@@ -164,7 +183,10 @@ router.post("/events/:id/review", requireRole("adviser"), (req, res) => {
     UPDATE events SET status = ?, review_note = ?, reviewed_by = ?, reviewed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
     WHERE id = ?`)
     .run(decision === "approve" ? "approved" : "rejected", note || null, req.user.id, event.id);
-  res.json({ event: getEvent(db, event.id) });
+  const reviewed = getEvent(db, event.id);
+  const creator = db.prepare("SELECT u.full_name, u.email FROM events e JOIN users u ON u.id = e.created_by WHERE e.id = ?").get(event.id);
+  req.app.locals.notify.reviewed(creator, reviewed, decision === "approve");
+  res.json({ event: reviewed });
 });
 
 /* =============================================================== REPORT */
@@ -263,6 +285,20 @@ router.get("/students", (req, res) => {
       };
     });
   res.json({ students });
+});
+
+/* =============================================================== INVITES */
+// Codes an adviser hands out so people can join this organization at sign-up.
+// They are calculated from the server secret (nothing is stored). To replace
+// them all, change the INVITE_SALT environment variable.
+router.get("/invites", requireRole("adviser"), (req, res) => {
+  const { inviteSecret } = req.app.locals;
+  const orgId = req.user.organization.id;
+  res.json({
+    organization: req.user.organization.name,
+    officer: inviteCode(inviteSecret, orgId, "officer"),
+    adviser: inviteCode(inviteSecret, orgId, "adviser"),
+  });
 });
 
 module.exports = router;
