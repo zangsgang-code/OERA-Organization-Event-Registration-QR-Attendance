@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (isStudent && events.some(UI.isExclusive)) {
     const box = $("#course-filter");
     box.classList.remove("hidden");
-    box.innerHTML = `<button class="chip inline-flex items-center gap-1.5" id="mine-chip">${Icon.with("check", "size-4")}Only events open to ${esc(me.course)}</button>`;
+    box.innerHTML = `<button class="chip inline-flex items-center gap-1.5" id="mine-chip">${Icon.with("check", "size-4")}Only events open to ${esc(UI.courseName(me))}</button>`;
     $("#mine-chip").addEventListener("click", (ev) => {
       onlyMine = !onlyMine;
       ev.currentTarget.classList.toggle("active", onlyMine);
@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const blocked = !UI.courseAllows(e, me); // exclusive event, not this student's course
       const action = e.isRegistered
         ? `<a class="btn btn-sm btn-dark" href="/my-tickets">${Icon.check} Registered</a>`
-        : blocked ? `<button class="btn btn-sm" disabled title="Only ${esc(UI.courseList(e))} students can register">${Icon.lock} Not for ${esc(me.course)}</button>`
+        : blocked ? `<button class="btn btn-sm" disabled title="Only ${esc(UI.courseList(e))} students can register">${Icon.lock} Not for ${esc(UI.courseName(me))}</button>`
         : full ? `<span class="badge badge-red">Full</span>`
         : `<a class="btn btn-sm btn-primary" href="/events/${e.id}">Register</a>`;
       return `

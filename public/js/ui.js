@@ -102,6 +102,15 @@ const UI = {
              rejected: `<span class="badge badge-dot badge-red">Needs changes</span>` }[s];
   },
 
+  /* ---- courses ---- */
+  // What to show for a student's course: the code, or what they typed for "Other"
+  courseName(p) { return p && p.course === "Other" && p.courseOther ? p.courseOther : (p && p.course) || ""; },
+  // <option>s for a course <select>, grouped (list: public/js/courses.js)
+  courseOptions() {
+    return Courses.GROUPS.map((g) => `<optgroup label="${UI.esc(g.name)}">${g.courses.map(([code, name]) =>
+      `<option value="${code}" data-title="${code === "Other" ? "Other" : code}" data-sub="${UI.esc(name)}">${code}</option>`).join("")}</optgroup>`).join("");
+  },
+
   /* ---- course-exclusive events (allowedCourses: [] = open to all) ---- */
   courseList(event) { return (event.allowedCourses || []).join(", "); },
   isExclusive(event) { return !!(event.allowedCourses && event.allowedCourses.length); },
@@ -234,7 +243,7 @@ const Dropdown = {
       UI.$$(`label[for="${select.id}"]`).forEach((l) => (l.htmlFor = btn.id));
     }
 
-    let active = -1;
+    let active = -1, typed = "", typedAt = 0;
     const options = () => [...select.options].filter((o) => o.value !== "");
     const label = (o) => o.dataset.sub
       ? `${UI.esc(o.dataset.title || o.text)}<span class="sub">${UI.esc(o.dataset.sub)}</span>`
@@ -247,15 +256,24 @@ const Dropdown = {
       btn.disabled = select.disabled;
     }
     function build() {
-      menu.innerHTML = options().map((o, i) => `
+      let group = null;
+      menu.innerHTML = options().map((o, i) => {
+        // <optgroup> labels become small headings in the list
+        const g = o.parentElement.tagName === "OPTGROUP" ? o.parentElement.label : null;
+        const heading = g && g !== group ? `<li class="dd-group" role="presentation">${UI.esc(g)}</li>` : "";
+        group = g;
+        return `${heading}
         <li class="dd-option ${o.value === select.value ? "selected" : ""} ${i === active ? "active" : ""}" role="option" data-i="${i}">
           <span class="txt">${label(o)}</span>${Icon.with("check", "tick")}
-        </li>`).join("");
+        </li>`;
+      }).join("");
+      // keep the highlighted (or chosen) option in view in long lists
+      (menu.querySelector(".dd-option.active") || menu.querySelector(".dd-option.selected"))?.scrollIntoView({ block: "nearest" });
     }
     const open = () => {
       if (select.disabled) return;
       UI.$$(".dd.open").forEach((d) => d !== wrap && d.classList.remove("open"));
-      active = -1; build(); wrap.classList.add("open");
+      active = -1; wrap.classList.add("open"); build();
     };
     const close = () => wrap.classList.remove("open");
     function choose(i) {
@@ -280,6 +298,15 @@ const Dropdown = {
         build();
       } else if ((e.key === "Enter" || e.key === " ") && isOpen) { e.preventDefault(); choose(active); }
       else if (e.key === "Escape" || e.key === "Tab") close();
+      else if (isOpen && e.key.length === 1 && /\w/.test(e.key)) {
+        // type a letter to jump: "n" -> BSN ... (matches the code or the full name)
+        typed = (Date.now() - typedAt < 700 ? typed : "") + e.key.toLowerCase(); typedAt = Date.now();
+        const list = options(), find = (o) => o.text.toLowerCase().replace(/^(bs|ab|b)/, "").startsWith(typed) ||
+          (o.dataset.sub || "").toLowerCase().startsWith(typed) || o.text.toLowerCase().startsWith(typed);
+        const hit = list.findIndex((o, i) => i > active && find(o));
+        const at = hit >= 0 ? hit : list.findIndex(find);
+        if (at >= 0) { active = at; build(); }
+      }
     });
 
     select.addEventListener("change", sync);
@@ -287,7 +314,13 @@ const Dropdown = {
     new MutationObserver(sync).observe(select, { childList: true, attributes: true, attributeFilter: ["disabled"] });
     sync();
   },
-  enhanceAll(root = document) { UI.$$("select.input", root).forEach((s) => Dropdown.enhance(s)); },
+  enhanceAll(root = document) {
+    // <select data-courses> gets the course list from public/js/courses.js
+    UI.$$("select[data-courses]", root).forEach((s) => {
+      if (!s.dataset.filled) { s.insertAdjacentHTML("beforeend", UI.courseOptions()); s.dataset.filled = "1"; }
+    });
+    UI.$$("select.input", root).forEach((s) => Dropdown.enhance(s));
+  },
 };
 
 /* ================================================================= TICKET */
@@ -325,9 +358,9 @@ const Ticket = {
 
     g.textAlign = "center";
     g.fillStyle = "#17191c"; g.font = "700 30px Segoe UI, Arial";
-    g.fillText(student.fullName, W / 2, qy + QR + 60);
+    g.fillText(student.fullName, W / 2, qy + QR + 60, W - 60); // squeezed if very long
     g.fillStyle = "#6b7178"; g.font = "20px Segoe UI, Arial";
-    g.fillText(`${student.studentNo} · ${student.course} ${student.yearLevel}`, W / 2, qy + QR + 95);
+    g.fillText(`${student.studentNo} · ${student.course} ${student.yearLevel}`, W / 2, qy + QR + 95, W - 60);
     g.fillStyle = "#3d4248"; g.font = "600 24px Consolas, monospace";
     g.fillText(ticket.code, W / 2, qy + QR + 140);
     g.fillStyle = "#6b7178"; g.font = "16px Segoe UI, Arial";

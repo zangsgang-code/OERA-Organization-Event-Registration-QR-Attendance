@@ -29,9 +29,7 @@
           </div>
           <div class="field">
             <label class="label" for="course">Course / Program</label>
-            <select class="input" id="course" name="course" disabled>
-              <option>BSCS</option><option>BSIT</option><option>BSIS</option><option>BSEMC</option><option>Other</option>
-            </select>
+            <select class="input" id="course" name="course" disabled data-courses></select>
             <span class="hint">Locked after sign-up, because some events are only for certain courses.</span>
             <span class="field-error"></span>
           </div>
@@ -42,6 +40,10 @@
               <option value="3">3rd year</option><option value="4">4th year</option><option value="5">5th year</option>
             </select>
             <span class="field-error"></span>
+          </div>
+          <div class="field hidden sm:col-span-2" id="courseOther-field">
+            <label class="label" for="courseOther">Your course</label>
+            <input class="input" id="courseOther" disabled />
           </div>
           <div class="field">
             <label class="label">Student ID</label>
@@ -84,6 +86,7 @@
   <footer id="student-footer"></footer>
 
   <script src="/js/api.js" defer></script>
+  <script src="/js/courses.js" defer></script>
   <script src="/js/ui.js" defer></script>
   <script src="/js/pages/account.js" defer></script>
 </body>

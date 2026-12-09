@@ -111,6 +111,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   const modal = $("#event-modal"), form = $("#event-form");
 
   /* ---- "Who can register?" ---- */
+  const chip = "chip relative inline-flex items-center gap-1.5 has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-neo has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-neo/40";
+  $("#course-chips").innerHTML = Courses.GROUPS.map((g) => `
+    <div>
+      <div class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ash-400">${esc(g.name)}</div>
+      <div class="flex flex-wrap gap-2">${g.courses.map(([code, name]) => `
+        <label class="${chip}" title="${esc(code === "Other" ? "Students who picked Other at sign-up" : name)}">
+          <input type="checkbox" name="courses" value="${code}" class="sr-only" />${code === "Other" ? "Other (not listed)" : code}</label>`).join("")}
+      </div>
+    </div>`).join("");
   const coursePicker = $("#course-picker");
   const showPicker = () => coursePicker.classList.toggle("hidden", form.elements.audience.value !== "courses");
   $$("[name=audience]", form).forEach((r) => r.addEventListener("change", showPicker));

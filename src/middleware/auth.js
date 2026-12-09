@@ -20,6 +20,7 @@ function publicUser(row) {
     position: row.position,
     studentNo: row.student_no,
     course: row.course,
+    courseOther: row.course_other || null, // what they typed when course = "Other"
     yearLevel: row.year_level,
     createdAt: row.created_at,
   };

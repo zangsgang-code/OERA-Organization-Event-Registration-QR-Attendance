@@ -10,6 +10,8 @@ const path = require("path");
 const Database = require("better-sqlite3");
 const { request, makeApp, loginAs, eventBody, eventByTitle } = require("./helpers");
 const { openDatabase } = require("../src/db");
+const Courses = require("../public/js/courses.js");
+const { COURSES } = require("../src/utils");
 
 let app, db, officer, adviser, bscs, bsit;
 beforeEach(async () => {
@@ -46,7 +48,7 @@ describe("Creating a course-exclusive event", () => {
     expect(none.status).toBe(400);
     expect(none.body.fields.courses).toBeDefined();
 
-    const unknown = await officer.post("/api/org/events").send(eventBody({ audience: "courses", courses: ["BSMATH"] }));
+    const unknown = await officer.post("/api/org/events").send(eventBody({ audience: "courses", courses: ["BSXYZ"] }));
     expect(unknown.status).toBe(400);
     expect(unknown.body.fields.courses).toBeDefined();
   });
@@ -109,7 +111,88 @@ describe("Students and course-exclusive events", () => {
   });
 });
 
+describe("The course list", () => {
+  const signUp = (extra) => request.agent(app).post("/api/auth/signup/student").send({
+    fullName: "Juan Dela Cruz", studentNo: "2024-77777", email: "juan@school.edu",
+    course: "BSN", yearLevel: 1, password: "Secret123", ...extra,
+  });
+
+  test("the server and the browser use the same list, with more programs than before", () => {
+    expect(COURSES).toEqual(Courses.CODES);
+    expect(COURSES).toEqual(expect.arrayContaining(["BSCS", "BSIT", "BSIS", "BSEMC", "BSN", "BSA", "BSEd", "Other"]));
+    expect(new Set(COURSES).size).toBe(COURSES.length);          // no duplicates
+    expect(COURSES.every((c) => c.length <= 20 && !c.includes(","))).toBe(true); // fits the database
+    expect(COURSES[COURSES.length - 1]).toBe("Other");
+  });
+
+  test("students can sign up with one of the new programs", async () => {
+    const res = await signUp();
+    expect(res.status).toBe(201);
+    expect(res.body.user).toMatchObject({ course: "BSN", courseOther: null });
+  });
+
+  test("'Other' needs the course typed in", async () => {
+    const missing = await signUp({ course: "Other" });
+    expect(missing.status).toBe(400);
+    expect(missing.body.fields.courseOther).toBe("Please specify your course.");
+
+    const agent = request.agent(app);
+    const ok = await agent.post("/api/auth/signup/student").send({
+      fullName: "Juan Dela Cruz", studentNo: "2024-77777", email: "juan@school.edu",
+      course: "Other", courseOther: "  BS Marine Biology ", yearLevel: 1, password: "Secret123",
+    });
+    expect(ok.status).toBe(201);
+    expect(ok.body.user).toMatchObject({ course: "Other", courseOther: "BS Marine Biology" });
+    expect((await agent.get("/api/auth/me")).body.user.courseOther).toBe("BS Marine Biology");
+  });
+
+  test("a typed course is only kept when 'Other' is picked", async () => {
+    const res = await signUp({ courseOther: "Something" });
+    expect(res.body.user).toMatchObject({ course: "BSN", courseOther: null });
+  });
+
+  test("events can be exclusive to a new program, and 'Other' students show their typed course", async () => {
+    const nurse = request.agent(app);
+    await nurse.post("/api/auth/signup/student").send({
+      fullName: "Nina Nurse", studentNo: "2024-55555", email: "nina@school.edu",
+      course: "BSN", yearLevel: 2, password: "Secret123" });
+    const other = request.agent(app);
+    await other.post("/api/auth/signup/student").send({
+      fullName: "Oscar Other", studentNo: "2024-66666", email: "oscar@school.edu",
+      course: "Other", courseOther: "BS Fisheries", yearLevel: 3, password: "Secret123" });
+
+    const e = await approved({ title: "Nursing Skills Day", audience: "courses", courses: ["BSN", "Other"] });
+    expect(e.allowedCourses).toEqual(["BSN", "Other"]);
+    expect((await bscs.post(`/api/events/${e.id}/register`)).status).toBe(403);
+    expect((await nurse.post(`/api/events/${e.id}/register`)).status).toBe(201);
+    expect((await other.post(`/api/events/${e.id}/register`)).status).toBe(201);
+
+    const { students } = (await officer.get("/api/org/students")).body;
+    expect(students.find((x) => x.fullName === "Oscar Other")).toMatchObject({ course: "Other", courseOther: "BS Fisheries" });
+    const report = await officer.get(`/api/org/events/${e.id}/report`);
+    const oscar = report.body.attendees.find((a) => a.student.fullName === "Oscar Other");
+    expect(oscar.student).toMatchObject({ course: "Other", courseOther: "BS Fisheries" });
+  });
+});
+
 describe("Upgrading an existing database", () => {
+  test("a users table from before 'Other' gets the course_other column", () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "oera-")), "old-users.db");
+    const old = new Database(file);
+    old.exec(`
+      CREATE TABLE users (id INTEGER PRIMARY KEY AUTOINCREMENT, role TEXT NOT NULL, full_name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, organization_id INTEGER, position TEXT,
+        student_no TEXT UNIQUE, course TEXT, year_level INTEGER, created_at TEXT NOT NULL DEFAULT 'x');
+      INSERT INTO users (role, full_name, email, password_hash, student_no, course, year_level)
+        VALUES ('student', 'Old Student', 'old@school.edu', 'x', '2020-1', 'Other', 4);`);
+    old.close();
+
+    const upgraded = openDatabase(file);
+    const row = upgraded.prepare("SELECT full_name, course, course_other FROM users").get();
+    expect(row).toEqual({ full_name: "Old Student", course: "Other", course_other: null });
+    upgraded.close();
+  });
+
   test("a database from before this feature gets the new column and keeps its data", () => {
     const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "oera-")), "old.db");
     // Build an "old" events table without allowed_courses

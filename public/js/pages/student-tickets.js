@@ -5,13 +5,13 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const { $, $$, esc } = UI;
   const me = await App.init({ area: "student", page: "tickets" });
-  const student = { fullName: me.fullName, studentNo: me.studentNo, course: me.course, yearLevel: me.yearLevel };
+  const student = { fullName: me.fullName, studentNo: me.studentNo, course: UI.courseName(me), yearLevel: me.yearLevel };
 
   const { tickets, summary } = await api.get("/api/tickets/mine");
   let tab = "upcoming";
 
   $("#hello").textContent = `Hi, ${me.fullName.split(" ")[0]}!`;
-  $("#who").textContent = `${me.fullName} · ${me.studentNo} · ${me.course} ${UI.yearLabel(me.yearLevel)}`;
+  $("#who").textContent = `${me.fullName} · ${me.studentNo} · ${UI.courseName(me)} ${UI.yearLabel(me.yearLevel)}`;
 
   $("#summary").innerHTML =
     UI.statCard("ticket", "Registered", summary.registered, "events in total") +

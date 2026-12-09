@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       <tr>
         <td><b>${esc(s.fullName)}</b><div class="text-xs text-ash-500">${esc(s.email)}</div></td>
         <td class="whitespace-nowrap font-mono">${esc(s.studentNo)}</td>
-        <td>${esc(s.course)} – ${s.yearLevel}</td>
+        <td>${esc(UI.courseName(s))} – ${s.yearLevel}</td>
         <td class="text-center">${s.registered}</td>
         <td class="text-center font-bold">${s.attended}</td>
         <td class="text-center">${s.noShows ? `<span class="badge badge-red">${s.noShows}</span>` : `<span class="text-ash-400">0</span>`}</td>
@@ -63,7 +63,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("#btn-csv").addEventListener("click", () => {
     UI.downloadCSV(`students-${me.organization.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.csv`, [
       ["Name", "Student ID", "Email", "Course", "Year", "Registered", "Attended", "No-shows", "Attendance %", "Last check-in"],
-      ...rows().map((s) => [s.fullName, s.studentNo, s.email, s.course, s.yearLevel, s.registered, s.attended, s.noShows,
+      ...rows().map((s) => [s.fullName, s.studentNo, s.email, UI.courseName(s), s.yearLevel, s.registered, s.attended, s.noShows,
         s.rate ?? "", s.lastSeen ? new Date(s.lastSeen).toLocaleString() : ""]),
     ]);
   });

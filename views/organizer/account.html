@@ -52,23 +52,6 @@
         </form>
       </section>
 
-      <section class="card hidden" id="invites-card">
-        <div class="card-header"><h2>Invite codes</h2></div>
-        <div class="space-y-4 p-5">
-          <p class="text-sm text-ash-500">Give a code to a person who should join <b id="invites-org"></b> when they create their organizer account. Anyone with the code can join, so share it privately.</p>
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div class="field">
-              <span class="label">Officer code</span>
-              <div class="flex gap-2"><input class="input font-mono" id="invite-officer" readonly /><button type="button" class="btn btn-outline" data-copy="invite-officer">Copy</button></div>
-            </div>
-            <div class="field">
-              <span class="label">Adviser code</span>
-              <div class="flex gap-2"><input class="input font-mono" id="invite-adviser" readonly /><button type="button" class="btn btn-outline" data-copy="invite-adviser">Copy</button></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section class="card">
         <div class="card-header"><h2>Change password</h2></div>
         <form id="password-form" class="p-5" novalidate>
@@ -96,6 +79,7 @@
   </main>
 
   <script src="/js/api.js" defer></script>
+  <script src="/js/courses.js" defer></script>
   <script src="/js/ui.js" defer></script>
   <script src="/js/pages/account.js" defer></script>
 </body>

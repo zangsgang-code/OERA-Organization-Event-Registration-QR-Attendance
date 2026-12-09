@@ -30,15 +30,15 @@
             <span class="field-error"></span>
           </div>
           <div class="field">
-            <label class="label" for="email">School email</label>
+            <label class="label" for="email">Email</label>
             <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@school.edu" />
             <span class="field-error"></span>
           </div>
           <div class="field">
             <label class="label" for="course">Course / Program</label>
-            <select class="input" id="course" name="course">
+            <!-- options come from public/js/courses.js -->
+            <select class="input" id="course" name="course" data-courses>
               <option value="">Select…</option>
-              <option>BSCS</option><option>BSIT</option><option>BSIS</option><option>BSEMC</option><option>Other</option>
             </select>
             <span class="field-error"></span>
           </div>
@@ -49,6 +49,12 @@
               <option value="1">1st year</option><option value="2">2nd year</option>
               <option value="3">3rd year</option><option value="4">4th year</option><option value="5">5th year</option>
             </select>
+            <span class="field-error"></span>
+          </div>
+          <!-- shown only when Course = Other -->
+          <div class="field hidden sm:col-span-2" id="courseOther-field">
+            <label class="label" for="courseOther">Specify your course</label>
+            <input class="input" id="courseOther" name="courseOther" maxlength="80" placeholder="e.g. BS Marine Biology" />
             <span class="field-error"></span>
           </div>
           <div class="field">
@@ -76,6 +82,7 @@
   <footer id="student-footer"></footer>
 
   <script src="/js/api.js" defer></script>
+  <script src="/js/courses.js" defer></script>
   <script src="/js/ui.js" defer></script>
   <script src="/js/pages/auth.js" defer></script>
 </body>

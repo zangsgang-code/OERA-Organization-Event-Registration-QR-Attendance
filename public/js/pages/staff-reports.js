@@ -88,7 +88,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <td class="text-ash-500">${i + 1}</td>
         <td><b>${esc(a.student.fullName)}</b><div class="text-xs text-ash-500">${esc(a.student.email)}</div></td>
         <td class="whitespace-nowrap font-mono">${esc(a.student.studentNo)}</td>
-        <td>${esc(a.student.course)} – ${a.student.yearLevel}</td>
+        <td>${esc(UI.courseName(a.student))} – ${a.student.yearLevel}</td>
         <td>${a.checkedInAt ? `<span class="badge badge-green">Present</span>`
               : `<span class="badge ${ended ? "badge-red" : "badge-grey"}">${absentWord}</span>`}</td>
         <td class="whitespace-nowrap">${a.checkedInAt
@@ -147,7 +147,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const e = report.event;
     const word = e.timeStatus === "ended" ? "No-show" : "Not yet arrived";
     const rows = filtered().map((a) => [
-      a.student.fullName, a.student.studentNo, a.student.email, a.student.course, a.student.yearLevel,
+      a.student.fullName, a.student.studentNo, a.student.email, UI.courseName(a.student), a.student.yearLevel,
       a.checkedInAt ? "Present" : word, a.checkedInAt ? new Date(a.checkedInAt).toLocaleString() : "",
       a.checkInMethod || "", a.code,
     ]);

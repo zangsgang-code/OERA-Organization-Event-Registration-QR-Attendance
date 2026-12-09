@@ -34,6 +34,10 @@ function migrate(db) {
   if (!hasColumn("events", "allowed_courses")) {
     db.exec("ALTER TABLE events ADD COLUMN allowed_courses TEXT");
   }
+  // v1.2 — the course a student typed after picking "Other"
+  if (!hasColumn("users", "course_other")) {
+    db.exec("ALTER TABLE users ADD COLUMN course_other TEXT");
+  }
 }
 
 module.exports = { openDatabase };

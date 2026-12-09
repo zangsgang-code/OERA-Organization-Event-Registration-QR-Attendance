@@ -87,7 +87,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function showResult(res) {
     const a = res.attendee;
     const who = a ? `<div class="text-lg font-semibold text-ash-950">${esc(a.student.fullName)}</div>
-                     <div class="text-sm">${esc(a.student.studentNo)} · ${esc(a.student.course)} ${a.student.yearLevel}</div>` : "";
+                     <div class="text-sm">${esc(a.student.studentNo)} · ${esc(UI.courseName(a.student))} ${a.student.yearLevel}</div>` : "";
     const look = {
       ok:            ["border-green-300 bg-neo-soft", "bg-neo text-ash-900", "check", "text-neo-ink", "Checked in",
                       `${who}<div class="mt-1 text-sm">at ${a ? UI.clock(a.checkedInAt) : ""}</div>`],

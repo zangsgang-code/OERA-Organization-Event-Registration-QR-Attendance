@@ -38,6 +38,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   /* ---------------------------------------------------------- SIGN UP */
   const signupForm = $("#signup-form");
+
+  // Student sign-up: Course = "Other" -> show "Specify your course"
+  const course = $("#course"), otherField = $("#courseOther-field");
+  if (course && otherField) {
+    const toggleOther = () => {
+      const isOther = course.value === "Other";
+      otherField.classList.toggle("hidden", !isOther);
+      if (isOther) $("#courseOther").focus();
+      else $("#courseOther").value = "";
+    };
+    course.addEventListener("change", toggleOther);
+  }
   signupForm?.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const f = UI.formData(signupForm);
@@ -79,7 +91,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const role = $("[name=role]:checked")?.value;
       if (exists) {
         label.textContent = "Invite code";
-        hint.textContent = `Required to join this organization as ${role === "adviser" ? "an adviser" : "an officer"}. Ask your adviser — the code is on their Account page.`;
+        hint.textContent = `Required to join this organization as ${role === "adviser" ? "an adviser" : "an officer"}. Ask your adviser — the code is on their Dashboard.`;
       } else {
         label.textContent = "Registration key";
         hint.textContent = role === "adviser"

@@ -18,6 +18,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     : `<a class="btn" href="/organizer/checkin">${Icon.scan} Open scanner</a>
        <a class="btn btn-primary" href="/organizer/events?new=1">${Icon.plus} Create event</a>`;
 
+  /* ---------- adviser: invite codes ---------- */
+  if (isAdviser) {
+    api.get("/api/org/invites").then((inv) => {
+      $("#invites-org").textContent = inv.organization;
+      $("#invite-officer").value = inv.officer;
+      $("#invite-adviser").value = inv.adviser;
+      $("#invites-card").classList.remove("hidden");
+      document.querySelectorAll("[data-copy]").forEach((btn) =>
+        btn.addEventListener("click", async () => {
+          const input = document.getElementById(btn.dataset.copy);
+          try { await navigator.clipboard.writeText(input.value); UI.toast("Code copied"); }
+          catch { input.select(); UI.toast("Press Ctrl+C to copy"); }
+        }));
+    }).catch(() => { /* the card simply stays hidden */ });
+  }
+
   /* ---------- today's event banner ---------- */
   if (d.today) {
     const t = d.today, s = t.stats;

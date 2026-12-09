@@ -30,12 +30,19 @@ Jest + Supertest · deploys on Render
 Officers and advisers only see **their own organization's** events and students.
 
 **Course-exclusive events:** in *Create event*, **Who can register?** is either *Open to all courses*
-or *Specific courses only* (tick one or more: BSCS, BSIT, BSIS, BSEMC, Other). Every student still sees
+or *Specific courses only* (tick one or more, e.g. BSIT, BSN, Other). Every student still sees
 the event on the homepage with an orange **"BSIT only"** badge, but students of other courses get a
 disabled *Not for BSCS* button, and the server refuses their registration too. Logged-in students can
 filter the homepage with **Only events open to (their course)**. A student's course is **locked after
 sign-up** (Profile shows it read-only), so nobody can switch course just to join an exclusive event.
 Students who already registered keep their ticket if an event is later restricted.
+
+**Courses / programs:** the list (33 programs in groups such as Computing, Engineering, Business,
+Education, Health Sciences) lives in **one file, `public/js/courses.js`**. The sign-up and profile
+dropdowns, the event *Exclusive to* picker and the server checks all read it, so to add a program you
+only edit that file. A student who picks **Other** must type their course in **Specify your course**;
+that text is shown on their profile, ticket, reports and student list (events can still be made
+exclusive to "Other").
 
 **Event life cycle:**
 `Officer creates → pending → Adviser approves → students can register → scan at the door → report`
@@ -127,10 +134,11 @@ oera/
 ├── public/                    ← static files
 │   ├── css/app.css            ← BUILT by Tailwind (don't edit)
 │   ├── js/api.js              ← fetch wrapper
+│   ├── js/courses.js          ← THE course/program list (browser + server)
 │   ├── js/ui.js               ← icons, header/sidebar, dropdown, ticket image
 │   ├── js/pages/*.js          ← one script per page
 │   └── img/favicon.svg
-├── tests/                     ← Jest + Supertest (103 tests)
+├── tests/                     ← Jest + Supertest (109 tests)
 ├── data/                      ← SQLite database file (created automatically)
 ├── render.yaml                ← Render deployment blueprint
 └── .env.example               ← environment variables
@@ -146,7 +154,7 @@ oera/
 | Table | Key columns |
 |---|---|
 | `organizations` | `id, name` |
-| `users` | `id, role (student/officer/adviser), full_name, email, password_hash, organization_id, position, student_no, course, year_level` |
+| `users` | `id, role (student/officer/adviser), full_name, email, password_hash, organization_id, position, student_no, course, course_other (typed when course = Other), year_level` |
 | `events` | `id, organization_id, title, venue, date, start_time, end_time, capacity, allowed_courses (NULL = all, or e.g. `BSCS,BSIT`), status (pending/approved/rejected), review_note, reviewed_by, created_by` |
 | `registrations` | `id, event_id, user_id, code (in the QR), checked_in_at, check_in_method, checked_in_by` — unique per (event, student) |
 
@@ -214,7 +222,7 @@ Each test file uses a fresh **in-memory** SQLite database with the demo data.
 | `tests/pages.test.js` | page access per role, redirects, 404s, security headers |
 | `tests/security.test.js` | password rules, login lockout, sessions after a password change, forgot/reset, cross-site check, production secret, e-mail notifications |
 | `tests/csv.test.js` | spreadsheet-formula protection in CSV downloads |
-| `tests/courses.test.js` | course-exclusive events: saving, validation, who can register, editing, e-mail text, database upgrade |
+| `tests/courses.test.js` | course list, "Other" + typed course, course-exclusive events (saving, validation, who can register, editing, e-mail text), database upgrades |
 
 `npm run lint` checks the code with ESLint; the same two commands run on every push in GitHub Actions (`.github/workflows/ci.yml`).
 
@@ -255,8 +263,8 @@ Locally you can copy `.env.example` to `.env`; `npm start` / `npm run dev` load 
 ## 🔐 Accounts, invites & e-mail
 
 - **Students** sign up freely. **Officers and advisers** need an **invite code** to join an existing
-  organization: each adviser sees the officer and adviser codes of their organization on the
-  **Account** page and shares them. The codes are derived from `SESSION_SECRET`, so they need no
+  organization: each adviser sees the officer and adviser codes of their organization on their
+  **Dashboard** (an *Invite codes* card only advisers see) and shares them. The codes are derived from `SESSION_SECRET`, so they need no
   database table (and change if the secret or `INVITE_SALT` changes).
 - **Starting a new organization** is only for advisers (and needs `ORG_SIGNUP_KEY` when it is set).
 - **Passwords:** at least 8 characters with a letter and a number. After 8 wrong tries an account is

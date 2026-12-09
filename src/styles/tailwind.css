@@ -171,6 +171,7 @@
   .dd-option.selected { @apply bg-neo-soft font-semibold; }
   .dd-option.selected .tick { @apply visible; }
   .dd-option:hover, .dd-option.active { @apply bg-sun-soft; }
+  .dd-group { @apply px-2.5 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-ash-400 first:pt-1.5; }
 }
 
 /* ------------------------------------------------------------- SCANNER */

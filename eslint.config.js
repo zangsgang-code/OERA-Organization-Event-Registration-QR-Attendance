@@ -20,8 +20,13 @@ module.exports = [
     files: ["public/js/**/*.js"],
     languageOptions: {
       sourceType: "script",
-      globals: { ...globals.browser, Html5Qrcode: "readonly", api: "writable", UI: "writable", Icon: "writable", App: "writable", Dropdown: "writable", Ticket: "writable" },
+      globals: { ...globals.browser, Html5Qrcode: "readonly", api: "writable", UI: "writable", Icon: "writable", App: "writable", Dropdown: "writable", Ticket: "writable", Courses: "writable" },
     },
     rules: { "no-unused-vars": "off", "no-redeclare": "off" },
+  },
+  {
+    // Shared by the browser and the server (require)
+    files: ["public/js/courses.js"],
+    languageOptions: { globals: { module: "writable" } },
   },
 ];

@@ -23,8 +23,9 @@ function passwordProblem(pw, email = "") {
 
 /* ----------------------------------------------------------- courses */
 
-// The programs students can pick at sign-up (also used for course-exclusive events)
-const COURSES = ["BSCS", "BSIT", "BSIS", "BSEMC", "Other"];
+// The programs students can pick at sign-up (also used for course-exclusive events).
+// The list lives in public/js/courses.js so the browser and the server share it.
+const COURSES = require("../public/js/courses.js").CODES;
 
 // "BSCS,BSIT" (database) -> ["BSCS", "BSIT"];  NULL / "" -> [] (= open to all)
 const parseCourses = (value) => (value ? String(value).split(",").filter(Boolean) : []);

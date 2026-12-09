@@ -73,6 +73,7 @@ router.post("/signup/student", signupLimiter, (req, res) => {
     studentNo: text(b.studentNo, 30),
     email: text(b.email, 120).toLowerCase(),
     course: text(b.course, 20),
+    courseOther: text(b.courseOther, 80),
     yearLevel: Number(b.yearLevel),
     password: typeof b.password === "string" ? b.password : "",
   };
@@ -81,6 +82,7 @@ router.post("/signup/student", signupLimiter, (req, res) => {
     ["studentNo", v.studentNo.length < 4, "Please enter your Student ID."],
     ["email", !isEmail(v.email), "Please enter a valid email."],
     ["course", !COURSES.includes(v.course), "Please choose your course."],
+    ["courseOther", v.course === "Other" && v.courseOther.length < 2, "Please specify your course."],
     ["yearLevel", !(v.yearLevel >= 1 && v.yearLevel <= 5), "Please choose your year level."],
     pwCheck(v.password, v.email),
   ]);
@@ -93,9 +95,11 @@ router.post("/signup/student", signupLimiter, (req, res) => {
 
   const hash = hashPassword(v.password);
   const id = db.prepare(`
-    INSERT INTO users (role, full_name, email, password_hash, student_no, course, year_level)
-    VALUES ('student', ?, ?, ?, ?, ?, ?)`)
-    .run(v.fullName, v.email, hash, v.studentNo, v.course, v.yearLevel).lastInsertRowid;
+    INSERT INTO users (role, full_name, email, password_hash, student_no, course, course_other, year_level)
+    VALUES ('student', ?, ?, ?, ?, ?, ?, ?)`)
+    .run(v.fullName, v.email, hash, v.studentNo, v.course,
+      v.course === "Other" ? v.courseOther : null, // only kept for "Other"
+      v.yearLevel).lastInsertRowid;
 
   logIn(req, { id, password_hash: hash });
   const user = publicUser(getUserRow(db, id));
@@ -105,7 +109,7 @@ router.post("/signup/student", signupLimiter, (req, res) => {
 /*
   Officer / adviser sign-up.
   - Joining an EXISTING organization needs that organization's invite code
-    (advisers get the codes on their Account page). Without it, anybody could
+    (advisers get the codes on their Dashboard). Without it, anybody could
     make themselves an adviser of any club.
   - Creating a NEW organization is only for advisers, and when the server has
     ORG_SIGNUP_KEY set, that key must be typed in the same code box.

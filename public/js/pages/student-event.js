@@ -60,14 +60,14 @@ document.addEventListener("DOMContentLoaded", async () => {
           <h2 class="text-xl font-bold">You're registered! 🎉</h2>
           <p class="text-sm text-ash-500">Show this QR at the entrance. It's also in <a href="/my-tickets">My Tickets</a>.</p>
         </div>
-        ${Ticket.card(ticket, event, { fullName: me.fullName, studentNo: me.studentNo, course: me.course, yearLevel: me.yearLevel })}
+        ${Ticket.card(ticket, event, { fullName: me.fullName, studentNo: me.studentNo, course: UI.courseName(me), yearLevel: me.yearLevel })}
         <div class="no-print mt-5 flex flex-wrap justify-center gap-2">
           <button class="btn btn-primary" id="btn-download">${Icon.download} Download ticket</button>
           <button class="btn" id="btn-print">${Icon.printer} Print</button>
           ${!ticket.checkedInAt && event.timeStatus !== "ended" ? `<button class="btn btn-danger" id="btn-cancel">Cancel registration</button>` : ""}
         </div>`;
       $("#btn-download").addEventListener("click", () =>
-        Ticket.download(ticket, event, { fullName: me.fullName, studentNo: me.studentNo, course: me.course, yearLevel: me.yearLevel }));
+        Ticket.download(ticket, event, { fullName: me.fullName, studentNo: me.studentNo, course: UI.courseName(me), yearLevel: me.yearLevel }));
       $("#btn-print").addEventListener("click", () => window.print());
       $("#btn-cancel")?.addEventListener("click", cancel);
       return;
@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="notice notice-error flex items-start gap-2">
           ${Icon.with("lock", "mt-0.5 size-4")}
           <div><b>This event is only for ${esc(only)} students.</b><br>
-          Your course is ${esc(me.course)}, so you can't register. You can still see the details.</div>
+          Your course is ${esc(UI.courseName(me))}, so you can't register. You can still see the details.</div>
         </div>
         <button class="btn btn-lg mt-4 w-full" disabled>${Icon.lock} Registration not available</button>`;
     } else {
@@ -101,7 +101,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="mb-4 rounded-lg border border-ash-200 bg-ash-50 p-4 text-sm">
           <div class="mb-1 font-semibold text-ash-700">Registering as</div>
           <div class="font-semibold">${esc(me.fullName)}</div>
-          <div class="text-ash-500">${esc(me.studentNo)} · ${esc(me.course)} ${UI.yearLabel(me.yearLevel)} · ${esc(me.email)}</div>
+          <div class="text-ash-500">${esc(me.studentNo)} · ${esc(UI.courseName(me))} ${UI.yearLabel(me.yearLevel)} · ${esc(me.email)}</div>
         </div>
         <label class="mb-4 flex items-center gap-2 text-sm text-ash-700"><input type="checkbox" id="agree" class="size-4 accent-neo-ink" /> I will attend and show my QR code at the entrance.</label>
         <button class="btn btn-primary btn-lg w-full" id="btn-register">Register &amp; get QR ticket</button>

@@ -57,7 +57,7 @@ function getEvent(db, id) {
 
 // A registration joined with its student, for reports and check-in results
 const REG_SELECT = `
-  SELECT r.*, u.full_name, u.email, u.student_no, u.course, u.year_level
+  SELECT r.*, u.full_name, u.email, u.student_no, u.course, u.course_other, u.year_level
   FROM registrations r JOIN users u ON u.id = r.user_id`;
 
 function toAttendee(row) {
@@ -75,6 +75,7 @@ function toAttendee(row) {
       email: row.email,
       studentNo: row.student_no,
       course: row.course,
+      courseOther: row.course_other || null,
       yearLevel: row.year_level,
     },
   };

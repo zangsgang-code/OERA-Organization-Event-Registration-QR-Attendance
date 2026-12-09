@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS users (
   -- students only
   student_no       TEXT    UNIQUE COLLATE NOCASE,
   course           TEXT,
+  course_other     TEXT,          -- typed by the student when course = 'Other'
   year_level       INTEGER,
   created_at       TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );

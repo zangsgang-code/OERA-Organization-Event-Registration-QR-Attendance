@@ -271,7 +271,7 @@ router.get("/students", (req, res) => {
   const db = req.app.locals.db;
   const today = isoDate(0);
   const students = db.prepare(`
-    SELECT u.id, u.full_name, u.email, u.student_no, u.course, u.year_level,
+    SELECT u.id, u.full_name, u.email, u.student_no, u.course, u.course_other, u.year_level,
            COUNT(*)                                                         AS registered,
            SUM(r.checked_in_at IS NOT NULL)                                 AS attended,
            SUM(r.checked_in_at IS NULL AND e.date < ?)                      AS no_shows,
@@ -287,7 +287,7 @@ router.get("/students", (req, res) => {
       const finished = s.attended + s.no_shows;
       return {
         id: s.id, fullName: s.full_name, email: s.email, studentNo: s.student_no,
-        course: s.course, yearLevel: s.year_level,
+        course: s.course, courseOther: s.course_other || null, yearLevel: s.year_level,
         registered: s.registered, attended: s.attended, noShows: s.no_shows, upcoming: s.upcoming,
         lastSeen: s.last_seen,
         rate: finished ? Math.round((s.attended / finished) * 100) : null,

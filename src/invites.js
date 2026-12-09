@@ -5,7 +5,7 @@
    server secret with HMAC, so it can be checked again later:
 
    - Invite code: HMAC(secret, "invite:<orgId>:<role>")  -> "ABCDE-FGHJK"
-     Advisers see the codes on their Account page and hand them to people
+     Advisers see the codes on their Dashboard and hand them to people
      who should join the organization as an officer or another adviser.
    - Reset token: signed { userId, expires, password fingerprint }.
      It stops working as soon as the password changes (single use).

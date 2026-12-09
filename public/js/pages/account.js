@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Fill whichever fields this page has
   const fill = () => {
     const values = {
-      fullName: me.fullName, email: me.email, studentNo: me.studentNo, course: me.course,
+      fullName: me.fullName, email: me.email, studentNo: me.studentNo, course: me.course, courseOther: me.courseOther,
       yearLevel: me.yearLevel, position: me.position, role: me.role === "adviser" ? "Adviser" : "Officer",
       organization: me.organization?.name,
     };
@@ -21,6 +21,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   };
   fill();
+  document.getElementById("courseOther-field")?.classList.toggle("hidden", !(me.course === "Other" && me.courseOther));
 
   document.getElementById("btn-logout")?.addEventListener("click", () => App.logout("/organizer"));
 
@@ -38,23 +39,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       UI.showErrors(profile, err);
     }
   });
-
-  /* ---------- adviser: invite codes ---------- */
-  if (isStaff && me.role === "adviser") {
-    try {
-      const inv = await api.get("/api/org/invites");
-      $("#invites-org").textContent = inv.organization;
-      $("#invite-officer").value = inv.officer;
-      $("#invite-adviser").value = inv.adviser;
-      $("#invites-card").classList.remove("hidden");
-      document.querySelectorAll("[data-copy]").forEach((btn) =>
-        btn.addEventListener("click", async () => {
-          const input = document.getElementById(btn.dataset.copy);
-          try { await navigator.clipboard.writeText(input.value); UI.toast("Code copied"); }
-          catch { input.select(); UI.toast("Press Ctrl+C to copy"); }
-        }));
-    } catch { /* the card simply stays hidden */ }
-  }
 
   /* ---------- change password ---------- */
   const pw = $("#password-form");
