@@ -1,44 +1,42 @@
 /* ==========================================================================
-   app.js — Builds the Express app (used by server.js AND by the tests)
+   app.js — Builds the Express app (used by src/server.js AND by the tests)
+   --------------------------------------------------------------------------
+   Request-response cycle, in order:
+     helmet (3rd-party security headers) -> express.json (built-in body parser)
+     -> cookie-session (login cookie) -> loadUser (custom) -> requestLogger
+     (custom) -> sameOriginOnly (custom CSRF check) -> static files -> routes
+     -> 404 -> errorHandler (error-handling middleware, always last)
    ========================================================================== */
 
-const path = require("path");
-const express = require("express");
-const helmet = require("helmet");
-const cookieSession = require("cookie-session");
+import path from "node:path";
+import express from "express";
+import helmet from "helmet";
+import cookieSession from "cookie-session";
 
-const { loadUser } = require("./middleware/auth");
-const { HttpError } = require("./utils");
-const { createMailer } = require("./mailer");
-const notifyModule = require("./notify");
-const { createLockout } = require("./lockout");
+import { loadUser } from "./middleware/auth.js";
+import { requestLogger } from "./middleware/logger.js";
+import { sameOriginOnly } from "./middleware/security.js";
+import { apiNotFound, pageNotFound, errorHandler } from "./middleware/errorHandler.js";
+import { createMailer } from "./services/mailer.js";
+import { createNotifier } from "./services/notify.js";
+import { createLockout } from "./services/lockout.js";
 
-const authRoutes = require("./routes/auth");
-const eventRoutes = require("./routes/events");
-const ticketRoutes = require("./routes/tickets");
-const orgRoutes = require("./routes/org");
-const pageRoutes = require("./routes/pages");
+import systemRoutes from "./routes/system.js";
+import authRoutes from "./routes/auth.js";
+import eventRoutes from "./routes/events.js";
+import ticketRoutes from "./routes/tickets.js";
+import orgRoutes from "./routes/org.js";
+import pageRoutes from "./routes/pages.js";
 
+const ROOT = path.join(import.meta.dirname, "..");
 const DEV_SECRET = "dev-only-secret-change-me";
 
-// Rejects cross-site browser requests that change data (CSRF).
-// Browsers always send an Origin header on such requests; it must match this site.
-function sameOriginOnly(req, res, next) {
-  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
-  const origin = req.get("origin");
-  if (origin) {
-    let host = null;
-    try { host = new URL(origin).host; } catch { /* malformed -> rejected below */ }
-    if (host !== req.get("host")) return next(new HttpError(403, "Cross-site request blocked."));
-  }
-  next();
-}
-
-function createApp({
+export function createApp({
   db,
   sessionSecret = process.env.SESSION_SECRET || DEV_SECRET,
   orgSignupKey = process.env.ORG_SIGNUP_KEY || "",
   mailer = createMailer(),
+  logRequests = process.env.NODE_ENV !== "test",
 } = {}) {
   const app = express();
   const isProd = process.env.NODE_ENV === "production";
@@ -54,10 +52,10 @@ function createApp({
   app.locals.inviteSecret = `${sessionSecret}|${process.env.INVITE_SALT || ""}`; // invite codes + reset links
   app.locals.orgSignupKey = orgSignupKey;
   app.locals.mailer = mailer;
-  app.locals.notify = notifyModule.make(mailer);
+  app.locals.notify = createNotifier(mailer);
   app.locals.lockout = createLockout();
 
-  /* ---------------- security headers ---------------- */
+  /* ---------------- security headers (third-party: helmet) ---------------- */
   app.use(helmet({
     contentSecurityPolicy: {
       directives: {
@@ -67,7 +65,7 @@ function createApp({
     },
   }));
 
-  /* ---------------- body + session ---------------- */
+  /* ---------------- body + session (built-in + third-party) --------------- */
   app.use(express.json({ limit: "50kb" }));
   app.use(cookieSession({
     name: "oera.sid",
@@ -78,51 +76,27 @@ function createApp({
   }));
   app.use(loadUser(db));
 
-  /* ---------------- request log (API only) ---------------- */
-  if (process.env.NODE_ENV !== "test") {
-    app.use("/api", (req, res, next) => {
-      const t = Date.now();
-      res.on("finish", () => {
-        if (req.path !== "/health") console.log(`${req.method} /api${req.path} ${res.statusCode} ${Date.now() - t}ms`);
-      });
-      next();
-    });
-  }
+  /* ---------------- custom middleware ---------------- */
+  if (logRequests) app.use("/api", requestLogger());
   app.use("/api", sameOriginOnly);
 
-  /* ---------------- static files ---------------- */
-  const pub = path.join(__dirname, "..", "public");
-  app.use(express.static(pub, { index: false }));
-  // QR scanner library, served straight from node_modules
-  app.get("/vendor/html5-qrcode.min.js", (req, res) =>
-    res.sendFile(require.resolve("html5-qrcode/html5-qrcode.min.js")));
+  /* ---------------- static files + small system routes ---------------- */
+  app.use(systemRoutes);
+  app.use(express.static(path.join(ROOT, "public"), { index: false }));
 
-  /* ---------------- API ---------------- */
+  /* ---------------- REST API ---------------- */
   app.use("/api/auth", authRoutes);
   app.use("/api/events", eventRoutes);
   app.use("/api/tickets", ticketRoutes);
   app.use("/api/org", orgRoutes);
-  app.get("/api/health", (req, res) => res.json({ ok: true }));
-  app.use("/api", (req, res, next) => next(new HttpError(404, "Not found.")));
+  app.use("/api", apiNotFound);
 
   /* ---------------- HTML pages ---------------- */
   app.use(pageRoutes);
+  app.use(pageNotFound);
 
-  /* ---------------- 404 page ---------------- */
-  app.use((req, res) => res.status(404).sendFile(path.join(__dirname, "..", "views", "404.html")));
-
-  /* ---------------- errors ---------------- */
-  app.use((err, req, res, next) => {
-    if (err.type === "entity.parse.failed") err = new HttpError(400, "Invalid JSON.");
-    const status = err.status || 500;
-    if (status >= 500) console.error(err);
-    res.status(status).json({
-      error: status >= 500 ? "Something went wrong on the server." : err.message,
-      fields: err.fields,
-    });
-  });
+  /* ---------------- errors (must be last) ---------------- */
+  app.use(errorHandler);
 
   return app;
 }
-
-module.exports = { createApp };

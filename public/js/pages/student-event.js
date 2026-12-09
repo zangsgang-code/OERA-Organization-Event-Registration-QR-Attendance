@@ -46,7 +46,37 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="mb-1.5 flex justify-between text-sm text-ash-500"><span>${s.registered} registered</span><span>${s.slotsLeft} slot(s) left</span></div>
         <div class="bar green"><span style="width:${Math.min(100, (s.registered / event.capacity) * 100)}%"></span></div>
       </div>
-      <div class="mt-5 flex items-center gap-2 text-xs text-ash-500">${Icon.with("shield", "size-4 text-neo-ink")} Approved by the organization's adviser</div>`;
+      <div class="mt-5 flex items-center gap-2 text-xs text-ash-500">${Icon.with("shield", "size-4 text-neo-ink")} Approved by the organization's adviser</div>
+      <div class="no-print mt-6 flex items-center gap-4 rounded-lg border border-ash-200 p-4">
+        <div class="relative grid size-28 shrink-0 place-items-center">
+          <div id="qr-loading" class="absolute inset-0 animate-pulse rounded-md bg-ash-100" aria-hidden="true"></div>
+          <img id="poster-qr" class="relative hidden size-28" width="112" height="112" alt="QR code that opens this event page" />
+        </div>
+        <div class="min-w-0">
+          <b class="block">Share this event</b>
+          <p class="text-sm text-ash-500">Scan to open this page on a phone. Print it on posters.</p>
+          <p id="qr-status" class="mt-1 text-sm text-ash-500" role="status">Loading QR code…</p>
+          <a id="qr-download" class="mt-1 hidden text-sm" href="/api/events/${event.id}/poster-qr.png?size=600&download=1">Download QR (PNG)</a>
+        </div>
+      </div>`;
+    loadPosterQr();
+  }
+
+  // The picture comes from OUR server, which asks the goQR API (or makes it locally if goQR is down)
+  function loadPosterQr() {
+    const img = $("#poster-qr");
+    img.addEventListener("load", () => {
+      $("#qr-loading").remove();
+      img.classList.remove("hidden");
+      $("#qr-status").textContent = "Scan me";
+      $("#qr-download").classList.remove("hidden");
+    });
+    img.addEventListener("error", () => {
+      $("#qr-loading").classList.remove("animate-pulse");
+      $("#qr-status").textContent = "The QR code isn't available right now. You can still copy this page's link.";
+      $("#qr-status").className = "mt-1 text-sm text-red-700";
+    });
+    img.src = `/api/events/${event.id}/poster-qr.png?size=300`;
   }
 
   /* ---------------------------------------------------- right side */

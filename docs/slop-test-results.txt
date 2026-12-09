@@ -1,0 +1,19 @@
+Same tests, two versions of "can this student register?"  (2026-12-09)
+
+Test                                                    Engineered  AI slop
+------------------------------------------------------  ----------  -------
+can be imported by the ES-module project                PASS        FAIL
+open, approved, upcoming event with free seats          PASS        PASS
+the last free seat can still be taken                   PASS        PASS
+a full event is refused                                 PASS        PASS
+registering twice is refused                            PASS        PASS
+an event that ended yesterday is refused                PASS        PASS
+an event happening TODAY (3 PM) still accepts sign-ups  PASS        FAIL
+an event the adviser has NOT approved is refused        PASS        FAIL
+a BSIT-only event refuses a BSCS student                PASS        FAIL
+an officer account can't register as a student          PASS        FAIL
+nobody logged in is refused (no crash)                  PASS        PASS
+tells the student WHY they can't register               PASS        FAIL
+
+engineered: 12 of 12 passed
+AI slop: 6 of 12 passed

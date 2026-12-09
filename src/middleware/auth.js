@@ -5,33 +5,13 @@
    user's id; the user is loaded fresh from the database on every request.
    ========================================================================== */
 
-const { HttpError } = require("../utils");
-const { passwordFingerprint } = require("../invites");
-
-// Turn a database row into the safe object sent to the browser (no password!)
-function publicUser(row) {
-  if (!row) return null;
-  return {
-    id: row.id,
-    role: row.role,
-    fullName: row.full_name,
-    email: row.email,
-    organization: row.organization_id ? { id: row.organization_id, name: row.organization_name } : null,
-    position: row.position,
-    studentNo: row.student_no,
-    course: row.course,
-    courseOther: row.course_other || null, // what they typed when course = "Other"
-    yearLevel: row.year_level,
-    createdAt: row.created_at,
-  };
-}
+import { HttpError } from "../utils/httpError.js";
+import { passwordFingerprint } from "../services/invites.js";
+import { USER_SELECT, publicUser } from "../db/queries.js";
 
 // Runs on every request: sets req.user (or null)
-function loadUser(db) {
-  const findUser = db.prepare(`
-    SELECT u.*, o.name AS organization_name
-    FROM users u LEFT JOIN organizations o ON o.id = u.organization_id
-    WHERE u.id = ?`);
+export function loadUser(db) {
+  const findUser = db.prepare(`${USER_SELECT} WHERE u.id = ?`);
 
   return (req, res, next) => {
     req.user = null;
@@ -48,7 +28,7 @@ function loadUser(db) {
 }
 
 // The page each role lands on after logging in
-function homeFor(user) {
+export function homeFor(user) {
   if (!user) return "/";
   return user.role === "student" ? "/" : "/organizer/dashboard";
 }
@@ -56,7 +36,8 @@ function homeFor(user) {
 /* ---------------------------------------------------------------- API */
 
 // Example: router.post("/events", requireRole("officer"), handler)
-function requireRole(...roles) {
+// No roles = any logged-in user.  401 = not logged in, 403 = wrong role.
+export function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.user) return next(new HttpError(401, "Please log in first."));
     if (roles.length && !roles.includes(req.user.role)) {
@@ -69,7 +50,7 @@ function requireRole(...roles) {
 /* -------------------------------------------------------------- PAGES */
 
 // For HTML pages: not logged in -> login page, wrong role -> their own home
-function pageGuard(roles, loginPath) {
+export function pageGuard(roles, loginPath) {
   return (req, res, next) => {
     if (!req.user) {
       return res.redirect(`${loginPath}?next=${encodeURIComponent(req.originalUrl)}`);
@@ -79,4 +60,5 @@ function pageGuard(roles, loginPath) {
   };
 }
 
-module.exports = { loadUser, requireRole, pageGuard, publicUser, homeFor };
+// Login/sign-up pages: if already logged in, go to your home instead
+export const guestOnly = (req, res, next) => (req.user ? res.redirect(homeFor(req.user)) : next());

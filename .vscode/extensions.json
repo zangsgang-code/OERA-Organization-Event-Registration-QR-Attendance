@@ -3,6 +3,7 @@
   "recommendations": [
     "bradlc.vscode-tailwindcss",
     "qwtel.sqlite-viewer",
-    "orta.vscode-jest"
+    "dbaeumer.vscode-eslint",
+    "humao.rest-client"
   ]
 }

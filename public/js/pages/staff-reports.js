@@ -145,6 +145,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   $("#btn-csv").addEventListener("click", () => {
     const e = report.event;
+    // Whole list: the server builds the file (GET /api/org/events/:id/report.csv)
+    if (tab === "all") return void (location.href = `/api/org/events/${e.id}/report.csv`);
     const word = e.timeStatus === "ended" ? "No-show" : "Not yet arrived";
     const rows = filtered().map((a) => [
       a.student.fullName, a.student.studentNo, a.student.email, UI.courseName(a.student), a.student.yearLevel,

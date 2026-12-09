@@ -59,6 +59,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       actions += approved ? `<a class="btn btn-sm" href="/organizer/reports?event=${e.id}">Report</a>` : "";
       actions += `<span class="flex-1"></span>`;
       if (approved && !ended) actions += btn("btn-icon", `data-act="copy" data-id="${e.id}"`, Icon.link, "Copy student registration link");
+      if (approved && !ended) actions += `<a class="btn btn-sm btn-icon" href="/api/events/${e.id}/poster-qr.png?size=600&download=1" title="Download QR code for posters" aria-label="Download QR code for posters">${Icon.qr}</a>`;
       if (!ended) actions += btn("btn-icon", `data-act="edit" data-id="${e.id}"`, Icon.edit, e.status === "rejected" ? "Edit & resubmit" : "Edit");
       if (!s.present) actions += btn("btn-icon btn-danger", `data-act="delete" data-id="${e.id}"`, Icon.trash, "Delete");
     } else {
@@ -130,6 +131,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     showPicker();
   }
 
+  /* ---- public-holiday check (our server asks the Nager.Date API) ---- */
+  const holidayHint = $("#holiday-hint");
+  let holidayAsk = 0;
+  async function checkHoliday() {
+    const date = $("#date").value;
+    const ask = ++holidayAsk; // ignore answers to older questions
+    holidayHint.className = "hint";
+    if (!date) return (holidayHint.textContent = "");
+    holidayHint.textContent = "Checking public holidays…";
+    try {
+      const { holiday } = await api.get(`/api/org/holidays?date=${encodeURIComponent(date)}`);
+      if (ask !== holidayAsk) return;
+      if (holiday) {
+        holidayHint.className = "hint font-semibold text-yellow-800";
+        holidayHint.textContent = `⚠ ${UI.date(date)} is a public holiday: ${holiday.name}. Many students may be away.`;
+      } else {
+        holidayHint.textContent = "Not a public holiday in the Philippines.";
+      }
+    } catch (err) {
+      if (ask !== holidayAsk) return;
+      holidayHint.textContent = err.status === 503 ? err.message : "";
+    }
+  }
+  $("#date").addEventListener("change", checkHoliday);
+
   function openModal(e = null) {
     editing = e;
     form.reset();
@@ -151,6 +177,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       setAudience([]);
     }
     modal.showModal();
+    checkHoliday();
     $("#title").focus();
   }
 

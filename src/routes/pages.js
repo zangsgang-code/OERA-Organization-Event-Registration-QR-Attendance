@@ -5,20 +5,21 @@
    a protected page is through these routes, which check the login first.
    ========================================================================== */
 
-const path = require("path");
-const express = require("express");
-const { pageGuard, homeFor } = require("../middleware/auth");
+import path from "node:path";
+import { Router } from "express";
+import { pageGuard, guestOnly } from "../middleware/auth.js";
 
-const router = express.Router();
-const view = (file) => (req, res) => res.sendFile(path.join(__dirname, "..", "..", "views", file));
+const ROOT = path.join(import.meta.dirname, "..", "..");
+const router = Router();
+const view = (file) => (req, res) => res.sendFile(path.join(ROOT, "views", file));
 
-// Login/sign-up pages: if already logged in, go to your home instead
-const guestOnly = (req, res, next) => (req.user ? res.redirect(homeFor(req.user)) : next());
-
-const STUDENT = ["student"];
 const STAFF = ["officer", "adviser"];
-const studentPage = pageGuard(STUDENT, "/login");
+const studentPage = pageGuard(["student"], "/login");
 const staffPage = (roles = STAFF) => pageGuard(roles, "/organizer");
+
+// Public information pages
+router.get("/architecture", (req, res) => res.sendFile(path.join(ROOT, "docs", "architecture.html")));
+router.get("/compare", view("compare.html"));
 
 // Password reset (students and organizers share these two pages)
 router.get("/forgot-password", view("forgot-password.html"));
@@ -43,4 +44,4 @@ router.get("/organizer/reports", staffPage(), view("organizer/reports.html"));
 router.get("/organizer/students", staffPage(), view("organizer/students.html"));
 router.get("/organizer/account", staffPage(), view("organizer/account.html"));
 
-module.exports = router;
+export default router;

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EventHub - Event Registration & QR Attendance</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: #333;
+  }
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+  }
+  .logo { font-size: 28px; font-weight: bold; color: white; }
+  .nav-links a {
+    color: white;
+    text-decoration: none;
+    margin-left: 30px;
+    font-size: 16px;
+  }
+  .hero {
+    text-align: center;
+    padding: 100px 20px;
+    color: white;
+  }
+  .hero h1 {
+    font-size: 56px;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  }
+  .hero p {
+    font-size: 22px;
+    margin-bottom: 40px;
+    opacity: 0.9;
+  }
+  .btn {
+    background: linear-gradient(45deg, #f093fb, #f5576c);
+    color: white;
+    padding: 15px 40px;
+    border: none;
+    border-radius: 50px;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    transition: transform 0.3s;
+  }
+  .btn:hover { transform: translateY(-3px); }
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin: 0 60px 60px;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.15);
+    padding: 30px 50px;
+    border-radius: 20px;
+    text-align: center;
+    color: white;
+    width: 250px;
+  }
+  .stat-card h2 { font-size: 42px; }
+  .events-section {
+    background: white;
+    margin: 0 60px;
+    padding: 50px;
+    border-radius: 30px;
+  }
+  .events-section h2 {
+    font-size: 36px;
+    margin-bottom: 30px;
+    color: #764ba2;
+  }
+  .events-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+  }
+  .event-card {
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  }
+  .event-img {
+    height: 160px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+  }
+  .event-body { padding: 25px; }
+  .event-body h3 { color: #333; margin-bottom: 10px; }
+  .event-body p { color: #999; font-size: 14px; margin-bottom: 15px; }
+  .qr-section {
+    text-align: center;
+    padding: 80px 20px;
+    color: white;
+  }
+  .qr-box {
+    width: 200px;
+    height: 200px;
+    background: white;
+    margin: 30px auto;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #764ba2;
+    font-size: 80px;
+  }
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: rgba(255,255,255,0.7);
+  }
+</style>
+</head>
+<body>
+  <nav>
+    <div class="logo">🎉 EventHub</div>
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#">Events</a>
+      <a href="#">My Tickets</a>
+      <a href="#">Scan QR</a>
+      <a href="#">Login</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>Welcome to EventHub ✨</h1>
+    <p>The Ultimate Event Registration & QR Attendance Platform</p>
+    <button class="btn">Get Started Now 🚀</button>
+  </section>
+
+  <div class="stats">
+    <div class="stat-card"><h2>1,234</h2><p>Total Events</p></div>
+    <div class="stat-card"><h2>56,789</h2><p>Registered Users</p></div>
+    <div class="stat-card"><h2>98%</h2><p>Attendance Rate</p></div>
+  </div>
+
+  <section class="events-section">
+    <h2>Upcoming Events 🔥</h2>
+    <div class="events-grid">
+      <div class="event-card">
+        <div class="event-img">🎤</div>
+        <div class="event-body">
+          <h3>Tech Conference 2024</h3>
+          <p>📅 March 15, 2024 | 📍 Main Hall</p>
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+          <button class="btn" onclick="alert('Registered successfully!')">Register</button>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-img">🎨</div>
+        <div class="event-body">
+          <h3>Art Workshop</h3>
+          <p>📅 March 20, 2024 | 📍 Room 101</p>
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+          <button class="btn" onclick="alert('Registered successfully!')">Register</button>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-img">🏆</div>
+        <div class="event-body">
+          <h3>Sports Fest</h3>
+          <p>📅 April 1, 2024 | 📍 Gymnasium</p>
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+          <button class="btn" onclick="alert('Registered successfully!')">Register</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="qr-section">
+    <h2>Your QR Code</h2>
+    <div class="qr-box">▦</div>
+    <p>Show this QR code at the event entrance</p>
+  </section>
+
+  <footer>© 2024 EventHub. All rights reserved.</footer>
+</body>
+</html>

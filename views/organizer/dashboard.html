@@ -25,12 +25,12 @@
       <section id="today" class="mb-5 hidden"></section>
       <section id="stats" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></section>
 
-      <section class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[1.5fr_1fr]">
+      <section class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div class="card self-start">
           <div class="card-header"><h2>Upcoming events</h2><a href="/organizer/events" class="text-sm">All events</a></div>
           <ul id="upcoming"></ul>
         </div>
-        <div class="space-y-5">
+        <div class="min-w-0 space-y-5">
           <div class="card">
             <div class="card-header"><h2 id="attention-title">Needs attention</h2></div>
             <ul id="attention"></ul>

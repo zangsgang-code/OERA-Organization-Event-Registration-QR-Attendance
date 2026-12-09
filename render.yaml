@@ -5,8 +5,8 @@ services:
     name: oera
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run build
-    startCommand: npm start
+    buildCommand: npm ci --ignore-scripts && npm run build
+    startCommand: npm start          # prestart runs npm install first
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -21,16 +21,17 @@ services:
         generateValue: true        # needed to register a NEW organization (see Render > Environment)
       - key: PUBLIC_URL
         sync: false                # e.g. https://oera.onrender.com  (used in e-mail links)
+      # FREE plan: the disk is temporary, so the database is empty after every
+      # deploy/restart. SEED_DEMO=true loads the sample data again on start,
+      # so the panel always finds 20+ users per role and 20+ rows per table.
       - key: SEED_DEMO
-        value: "false"             # demo accounts share a public password; turn on only for a demo site
-      # E-mail (optional, otherwise messages are only written to the log):
-      # SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_SECURE, MAIL_FROM
-      # FREE plan: the disk is temporary, so the database resets on every
-      # deploy/restart (demo data is loaded again automatically).
-      # To keep data: switch to a paid plan, uncomment the disk below,
-      # and set DB_FILE to /var/data/oera.db
-      # - key: DB_FILE
-      #   value: /var/data/oera.db
+        value: "true"
+      # Optional e-mail API (Brevo free tier). Add the key in the dashboard:
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      # To keep data between restarts: paid plan + disk, and DB_FILE=/var/data/oera.db
     # disk:
     #   name: oera-data
     #   mountPath: /var/data

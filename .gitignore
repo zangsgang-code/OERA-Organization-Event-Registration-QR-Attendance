@@ -3,3 +3,5 @@ data/*.db
 data/*.db-*
 .env
 coverage/
+logs/
+ai-slop/main-screen/node_modules/

@@ -1,0 +1,45 @@
+### OERA REST API — try it with the "REST Client" VS Code extension (or copy into Postman)
+### Start the server first: npm run dev   (sample data is loaded automatically)
+@base = http://localhost:3000
+
+### 1. Log in as the officer (the cookie is kept for the next requests)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "officer@oera.edu", "password": "demo1234" }
+
+### 2. My organization's events
+GET {{base}}/api/org/events
+
+### 3. Create an event -> 201 (starts as "pending")
+POST {{base}}/api/org/events
+Content-Type: application/json
+
+{ "title": "API Demo Night", "date": "2026-12-28", "startTime": "17:00", "endTime": "19:00", "venue": "AVR", "capacity": 40 }
+
+### 4. Invalid input -> 400 with every wrong field
+POST {{base}}/api/org/events
+Content-Type: application/json
+
+{ "title": "x", "capacity": 0 }
+
+### 5. Not found -> 404
+GET {{base}}/api/org/events/99999
+
+### 6. Is Christmas a public holiday? (Nager.Date through our server)
+GET {{base}}/api/org/holidays?date=2026-12-25
+
+### 7. Scan a fake ticket -> { "status": "invalid" }
+POST {{base}}/api/org/checkin
+Content-Type: application/json
+
+{ "eventId": 2, "code": "OERA-FAKE-CODE" }
+
+### 8. Attendance CSV of event 1
+GET {{base}}/api/org/events/1/report.csv
+
+### 9. Public: approved events (no login needed)
+GET {{base}}/api/events
+
+### 10. Health check
+GET {{base}}/api/health
