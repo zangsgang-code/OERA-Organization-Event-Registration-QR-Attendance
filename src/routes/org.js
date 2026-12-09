@@ -21,7 +21,7 @@
 const express = require("express");
 const { requireRole } = require("../middleware/auth");
 const { EVENT_SELECT, toEvent, getEvent, REG_SELECT, toAttendee } = require("../queries");
-const { isoDate, isDate, isTime, text, HttpError } = require("../utils");
+const { isoDate, isDate, isTime, text, HttpError, COURSES } = require("../utils");
 const { inviteCode } = require("../invites");
 
 const router = express.Router();
@@ -98,6 +98,9 @@ function readEventBody(body) {
     startTime: b.startTime,
     endTime: b.endTime,
     capacity: Number(b.capacity),
+    // Who can register: "all" (default) or "courses" + a list of courses
+    audience: b.audience === "courses" ? "courses" : "all",
+    courses: Array.isArray(b.courses) ? [...new Set(b.courses.map((c) => text(c, 20)))] : [],
   };
   const fields = {};
   if (v.title.length < 3) fields.title = "Please enter a title (3+ characters).";
@@ -106,7 +109,13 @@ function readEventBody(body) {
   if (!isTime(v.startTime)) fields.startTime = "Please enter a start time.";
   if (!isTime(v.endTime) || (isTime(v.startTime) && v.endTime <= v.startTime)) fields.endTime = "End time must be after the start time.";
   if (!Number.isInteger(v.capacity) || v.capacity < 1 || v.capacity > 10000) fields.capacity = "Capacity must be a whole number from 1 to 10,000.";
+  if (v.audience === "courses") {
+    if (!v.courses.length) fields.courses = "Pick at least one course, or choose \"Open to all courses\".";
+    else if (v.courses.some((c) => !COURSES.includes(c))) fields.courses = "Unknown course selected.";
+  }
   if (Object.keys(fields).length) throw new HttpError(400, "Please fix the highlighted fields.", fields);
+  // Saved as "BSCS,BSIT" (in the order of the course list), or NULL for everyone
+  v.allowedCourses = v.audience === "courses" ? COURSES.filter((c) => v.courses.includes(c)).join(",") : null;
   return v;
 }
 
@@ -117,9 +126,9 @@ router.post("/events", requireRole("officer"), (req, res) => {
 
   // New events always start as "pending" until the adviser approves them
   const id = db.prepare(`
-    INSERT INTO events (organization_id, title, description, venue, date, start_time, end_time, capacity, status, created_by)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`)
-    .run(req.user.organization.id, v.title, v.description, v.venue, v.date, v.startTime, v.endTime, v.capacity, req.user.id)
+    INSERT INTO events (organization_id, title, description, venue, date, start_time, end_time, capacity, allowed_courses, status, created_by)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`)
+    .run(req.user.organization.id, v.title, v.description, v.venue, v.date, v.startTime, v.endTime, v.capacity, v.allowedCourses, req.user.id)
     .lastInsertRowid;
   const created = getEvent(db, id);
   req.app.locals.notify.needsReview(advisersOf(db, req.user.organization.id), created);
@@ -140,10 +149,10 @@ router.put("/events/:id", requireRole("officer"), (req, res) => {
 
   db.prepare(`
     UPDATE events SET title = ?, description = ?, venue = ?, date = ?, start_time = ?, end_time = ?, capacity = ?,
-                      status = ?, review_note = CASE WHEN ? = 'pending' THEN NULL ELSE review_note END,
+                      allowed_courses = ?, status = ?, review_note = CASE WHEN ? = 'pending' THEN NULL ELSE review_note END,
                       updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
     WHERE id = ?`)
-    .run(v.title, v.description, v.venue, v.date, v.startTime, v.endTime, v.capacity, status, status, event.id);
+    .run(v.title, v.description, v.venue, v.date, v.startTime, v.endTime, v.capacity, v.allowedCourses, status, status, event.id);
   const updated = getEvent(db, event.id);
   const { notify } = req.app.locals;
   if (event.status === "rejected") notify.needsReview(advisersOf(db, req.user.organization.id), updated);

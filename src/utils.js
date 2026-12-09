@@ -21,6 +21,14 @@ function passwordProblem(pw, email = "") {
   return null;
 }
 
+/* ----------------------------------------------------------- courses */
+
+// The programs students can pick at sign-up (also used for course-exclusive events)
+const COURSES = ["BSCS", "BSIT", "BSIS", "BSEMC", "Other"];
+
+// "BSCS,BSIT" (database) -> ["BSCS", "BSIT"];  NULL / "" -> [] (= open to all)
+const parseCourses = (value) => (value ? String(value).split(",").filter(Boolean) : []);
+
 /* ------------------------------------------------------------- dates */
 
 // Local date as "YYYY-MM-DD" (uses the TZ environment variable), +/- N days
@@ -68,5 +76,5 @@ class HttpError extends Error {
 
 module.exports = {
   isoDate, timeStatus, makeTicketCode, isEmail, isDate, isTime, text, HttpError,
-  hashPassword, passwordProblem,
+  hashPassword, passwordProblem, COURSES, parseCourses,
 };

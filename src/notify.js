@@ -58,7 +58,8 @@ function make(mailer) {
     needsReview(advisers, event) {
       many(advisers, (a) => ({
         subject: `Needs your review: ${event.title}`,
-        text: `Hi ${a.full_name},\n\n"${event.title}" (${when(event)}, ${event.venue}) is waiting for your approval in OERA.`,
+        text: `Hi ${a.full_name},\n\n"${event.title}" (${when(event)}, ${event.venue}) is waiting for your approval in OERA.\n` +
+              `Open to: ${event.allowedCourses.length ? `${event.allowedCourses.join(", ")} students only` : "all courses"}`,
       }));
     },
 

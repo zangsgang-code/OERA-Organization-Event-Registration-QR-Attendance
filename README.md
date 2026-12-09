@@ -20,6 +20,7 @@ Jest + Supertest · deploys on Render
 | Register (1 click) → QR ticket, cancel registration | ✔ | | |
 | My Tickets + own attendance history | ✔ | | |
 | Create / edit / delete events (start as **pending**) | | ✔ | |
+| Make an event **exclusive to certain courses** (e.g. BSIT only) | | ✔ | sees it when approving |
 | **Approve** or **reject** (with a reason) events | | | ✔ |
 | Check-in scanner (camera, image, typed code) | | ✔ | |
 | Attendance & no-show reports, CSV, print | | ✔ | ✔ (read-only) |
@@ -27,6 +28,14 @@ Jest + Supertest · deploys on Render
 | Students page (attendance record per student) | | ✔ | ✔ |
 
 Officers and advisers only see **their own organization's** events and students.
+
+**Course-exclusive events:** in *Create event*, **Who can register?** is either *Open to all courses*
+or *Specific courses only* (tick one or more: BSCS, BSIT, BSIS, BSEMC, Other). Every student still sees
+the event on the homepage with an orange **"BSIT only"** badge, but students of other courses get a
+disabled *Not for BSCS* button, and the server refuses their registration too. Logged-in students can
+filter the homepage with **Only events open to (their course)**. A student's course is **locked after
+sign-up** (Profile shows it read-only), so nobody can switch course just to join an exclusive event.
+Students who already registered keep their ticket if an event is later restricted.
 
 **Event life cycle:**
 `Officer creates → pending → Adviser approves → students can register → scan at the door → report`
@@ -121,7 +130,7 @@ oera/
 │   ├── js/ui.js               ← icons, header/sidebar, dropdown, ticket image
 │   ├── js/pages/*.js          ← one script per page
 │   └── img/favicon.svg
-├── tests/                     ← Jest + Supertest (62 tests)
+├── tests/                     ← Jest + Supertest (103 tests)
 ├── data/                      ← SQLite database file (created automatically)
 ├── render.yaml                ← Render deployment blueprint
 └── .env.example               ← environment variables
@@ -138,8 +147,11 @@ oera/
 |---|---|
 | `organizations` | `id, name` |
 | `users` | `id, role (student/officer/adviser), full_name, email, password_hash, organization_id, position, student_no, course, year_level` |
-| `events` | `id, organization_id, title, venue, date, start_time, end_time, capacity, status (pending/approved/rejected), review_note, reviewed_by, created_by` |
+| `events` | `id, organization_id, title, venue, date, start_time, end_time, capacity, allowed_courses (NULL = all, or e.g. `BSCS,BSIT`), status (pending/approved/rejected), review_note, reviewed_by, created_by` |
 | `registrations` | `id, event_id, user_id, code (in the QR), checked_in_at, check_in_method, checked_in_by` — unique per (event, student) |
+
+**Upgrading an existing database:** `src/db.js` adds new columns automatically when the server
+starts (your data is kept; old events stay open to all courses).
 
 Tip: install the **SQLite Viewer** extension (suggested by VS Code) and click `data/oera.db`.
 
@@ -160,7 +172,7 @@ All responses are JSON. Errors look like `{ "error": "message", "fields": { "ema
 | `GET /api/tickets/mine` | student | My tickets + summary |
 | `GET /api/tickets/:id/qr.png` | owner / org staff | QR image |
 | `GET /api/org/dashboard` · `GET /api/org/events` | officer, adviser | Overview, events |
-| `POST /api/org/events` · `PUT /api/org/events/:id` · `DELETE …` | officer | Manage events |
+| `POST /api/org/events` · `PUT /api/org/events/:id` · `DELETE …` | officer | Manage events. Optional `audience: "all" \| "courses"` + `courses: ["BSIT", …]` |
 | `POST /api/org/events/:id/review` | adviser | `{ decision: "approve" \| "reject", note }` |
 | `GET /api/org/events/:id/report` | officer, adviser | Attendee list |
 | `POST /api/org/checkin` | officer | `{ eventId, code }` → `ok` · `duplicate` · `wrong-event` · `invalid` |
@@ -202,6 +214,7 @@ Each test file uses a fresh **in-memory** SQLite database with the demo data.
 | `tests/pages.test.js` | page access per role, redirects, 404s, security headers |
 | `tests/security.test.js` | password rules, login lockout, sessions after a password change, forgot/reset, cross-site check, production secret, e-mail notifications |
 | `tests/csv.test.js` | spreadsheet-formula protection in CSV downloads |
+| `tests/courses.test.js` | course-exclusive events: saving, validation, who can register, editing, e-mail text, database upgrade |
 
 `npm run lint` checks the code with ESLint; the same two commands run on every push in GitHub Actions (`.github/workflows/ci.yml`).
 

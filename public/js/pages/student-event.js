@@ -35,6 +35,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="flex items-center gap-2">${Icon.with("clock", "size-4")}${UI.time(event.startTime)} – ${UI.time(event.endTime)}</div>
         <div class="flex items-center gap-2">${Icon.with("pin", "size-4")}${esc(event.venue)}</div>
       </div>
+      ${UI.isExclusive(event) ? `
+        <div class="notice notice-warn mt-4 flex items-start gap-2">
+          ${Icon.with("lock", "mt-0.5 size-4")}
+          <div><b>Exclusive to ${esc(UI.courseList(event))} students.</b>
+          Students from other courses can view this event but can't register.</div>
+        </div>` : ""}
       ${event.description ? `<p class="mt-4 whitespace-pre-line text-ash-700">${esc(event.description)}</p>` : ""}
       <div class="mt-6">
         <div class="mb-1.5 flex justify-between text-sm text-ash-500"><span>${s.registered} registered</span><span>${s.slotsLeft} slot(s) left</span></div>
@@ -69,16 +75,27 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const closed = event.timeStatus === "ended" ? "Registration is closed — this event has ended."
       : event.stats.slotsLeft === 0 ? "This event is full." : "";
+    const only = UI.courseList(event);
 
     let body;
     if (!me) {
       const next = encodeURIComponent(location.pathname);
       body = closed ? `<div class="notice notice-error">${closed}</div>` : `
         <p class="mb-4 text-ash-600">Log in with your student account to register. You'll get your QR ticket right away.</p>
+        ${UI.isExclusive(event) ? `<p class="mb-4 text-sm text-ash-600">${Icon.with("lock", "mr-1 inline size-4")}Only <b>${esc(only)}</b> students can register.</p>` : ""}
         <a class="btn btn-primary btn-lg w-full" href="/login?next=${next}">Log in to register</a>
         <p class="mt-3 text-center text-sm text-ash-500">New here? <a href="/signup?next=${next}"><b>Create a student account</b></a></p>`;
     } else if (me.role !== "student") {
       body = `<div class="notice notice-info">You're logged in as an <b>${me.role}</b>. This is how students see the event. Only student accounts can register.</div>`;
+    } else if (!closed && !UI.courseAllows(event, me)) {
+      // Exclusive event and this student's course is not on the list
+      body = `
+        <div class="notice notice-error flex items-start gap-2">
+          ${Icon.with("lock", "mt-0.5 size-4")}
+          <div><b>This event is only for ${esc(only)} students.</b><br>
+          Your course is ${esc(me.course)}, so you can't register. You can still see the details.</div>
+        </div>
+        <button class="btn btn-lg mt-4 w-full" disabled>${Icon.lock} Registration not available</button>`;
     } else {
       body = closed ? `<div class="notice notice-error">${closed}</div>` : `
         <div class="mb-4 rounded-lg border border-ash-200 bg-ash-50 p-4 text-sm">

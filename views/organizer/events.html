@@ -80,6 +80,34 @@
             <input class="input" id="venue" name="venue" placeholder="e.g. AVR, Main Building" />
             <span class="field-error"></span>
           </div>
+          <!-- Who can register? (all courses, or only some courses) -->
+          <div class="field sm:col-span-2" id="audience-field">
+            <span class="label">Who can register?</span>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label class="card flex cursor-pointer items-start gap-3 p-4 hover:border-sun has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-white">
+                <input type="radio" name="audience" value="all" class="mt-0.5 size-4 accent-neo" checked />
+                <span><b class="block">Open to all courses</b><span class="text-xs opacity-75">Every student can register</span></span>
+              </label>
+              <label class="card flex cursor-pointer items-start gap-3 p-4 hover:border-sun has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-white">
+                <input type="radio" name="audience" value="courses" class="mt-0.5 size-4 accent-neo" />
+                <span><b class="block">Specific courses only</b><span class="text-xs opacity-75">Others can see it, but can't register</span></span>
+              </label>
+            </div>
+
+            <div id="course-picker" class="mt-3 hidden rounded-lg border border-ash-200 bg-ash-50 p-4">
+              <div class="mb-2 text-sm font-semibold text-ash-700">Exclusive to (pick one or more):</div>
+              <div class="flex flex-wrap gap-2">
+                <label class="chip relative inline-flex items-center gap-1.5 has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-neo has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-neo/40"><input type="checkbox" name="courses" value="BSCS" class="sr-only" />BSCS</label>
+                <label class="chip relative inline-flex items-center gap-1.5 has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-neo has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-neo/40"><input type="checkbox" name="courses" value="BSIT" class="sr-only" />BSIT</label>
+                <label class="chip relative inline-flex items-center gap-1.5 has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-neo has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-neo/40"><input type="checkbox" name="courses" value="BSIS" class="sr-only" />BSIS</label>
+                <label class="chip relative inline-flex items-center gap-1.5 has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-neo has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-neo/40"><input type="checkbox" name="courses" value="BSEMC" class="sr-only" />BSEMC</label>
+                <label class="chip relative inline-flex items-center gap-1.5 has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-neo has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-neo/40"><input type="checkbox" name="courses" value="Other" class="sr-only" />Other</label>
+              </div>
+              <span class="hint">Students from other courses still see this event on their homepage, marked as exclusive, but the Register button is turned off for them.</span>
+            </div>
+            <span class="field-error"></span>
+          </div>
+
           <div class="field sm:col-span-2">
             <label class="label" for="description">Description</label>
             <textarea class="input min-h-24" id="description" name="description" placeholder="What should students know or bring?"></textarea>

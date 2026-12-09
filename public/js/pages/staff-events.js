@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="flex gap-3.5 p-5 pb-4">
           ${UI.dateChip(e.date)}
           <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-1.5">${UI.statusBadge(e.status)}${approved ? UI.timeBadge(e.timeStatus) : ""}</div>
+            <div class="flex flex-wrap items-center gap-1.5">${UI.statusBadge(e.status)}${approved ? UI.timeBadge(e.timeStatus) : ""}${UI.courseBadge(e)}</div>
             <h3 class="mb-2 mt-1.5 font-semibold">${esc(e.title)}</h3>
             <div class="flex items-center gap-1.5 text-sm text-ash-500">${Icon.with("clock", "size-4")}${UI.time(e.startTime)} – ${UI.time(e.endTime)}</div>
             <div class="flex items-center gap-1.5 text-sm text-ash-500">${Icon.with("pin", "size-4")}${esc(e.venue)}</div>
@@ -110,6 +110,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   /* ---------------------------------------------------- create / edit modal */
   const modal = $("#event-modal"), form = $("#event-form");
 
+  /* ---- "Who can register?" ---- */
+  const coursePicker = $("#course-picker");
+  const showPicker = () => coursePicker.classList.toggle("hidden", form.elements.audience.value !== "courses");
+  $$("[name=audience]", form).forEach((r) => r.addEventListener("change", showPicker));
+
+  function setAudience(courses = []) {
+    form.elements.audience.value = courses.length ? "courses" : "all";
+    $$("[name=courses]", form).forEach((box) => (box.checked = courses.includes(box.value)));
+    showPicker();
+  }
+
   function openModal(e = null) {
     editing = e;
     form.reset();
@@ -125,8 +136,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("#date").min = min;
     if (e) {
       for (const k of ["title", "date", "capacity", "startTime", "endTime", "venue", "description"]) form.elements[k].value = e[k];
+      setAudience(e.allowedCourses);
     } else {
       $("#date").value = UI.todayISO(7); // default: one week from today
+      setAudience([]);
     }
     modal.showModal();
     $("#title").focus();
@@ -139,6 +152,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     ev.preventDefault();
     const body = UI.formData(form);
     body.capacity = Number(body.capacity);
+    // FormData keeps only one value per name, so collect every ticked course
+    body.courses = $$("[name=courses]:checked", form).map((box) => box.value);
     try {
       await UI.busy($("#modal-submit"), () =>
         editing ? api.put(`/api/org/events/${editing.id}`, body) : api.post("/api/org/events", body));

@@ -32,6 +32,8 @@ document.addEventListener("DOMContentLoaded", async () => {
               <div class="flex items-center gap-1.5">${Icon.with("clock", "size-4")}${UI.time(e.startTime)} – ${UI.time(e.endTime)}</div>
               <div class="flex items-center gap-1.5">${Icon.with("pin", "size-4")}${esc(e.venue)}</div>
               <div class="flex items-center gap-1.5">${Icon.with("users", "size-4")}Capacity ${e.capacity}</div>
+              <div class="flex items-center gap-1.5 sm:col-span-2">${Icon.with("lock", "size-4")}Open to:
+                ${UI.isExclusive(e) ? `<b>${esc(UI.courseList(e))} students only</b>` : "all courses"}</div>
             </div>
             ${e.description ? `<p class="mt-3 whitespace-pre-line text-sm text-ash-700">${esc(e.description)}</p>` : ""}
             <div class="mt-3 text-xs text-ash-500">Submitted by ${esc(e.createdBy || "an officer")} · ${UI.dateTime(e.updatedAt)}</div>

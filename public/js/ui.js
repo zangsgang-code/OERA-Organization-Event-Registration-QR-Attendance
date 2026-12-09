@@ -102,6 +102,20 @@ const UI = {
              rejected: `<span class="badge badge-dot badge-red">Needs changes</span>` }[s];
   },
 
+  /* ---- course-exclusive events (allowedCourses: [] = open to all) ---- */
+  courseList(event) { return (event.allowedCourses || []).join(", "); },
+  isExclusive(event) { return !!(event.allowedCourses && event.allowedCourses.length); },
+  // Can this user register? Guests are not blocked here (they log in first).
+  courseAllows(event, me) {
+    return !UI.isExclusive(event) || !me || me.role !== "student" || event.allowedCourses.includes(me.course);
+  },
+  // Orange "BSIT only" badge (nothing for events open to everyone)
+  courseBadge(event) {
+    if (!UI.isExclusive(event)) return "";
+    const list = UI.esc(UI.courseList(event));
+    return `<span class="badge badge-orange" title="Only ${list} students can register">${Icon.with("lock", "size-3")}${list} only</span>`;
+  },
+
   statCard(icon, label, value, note, tone = "") {
     const tones = { "": "bg-ash-100 text-ash-600", green: "bg-neo-soft text-neo-ink", red: "bg-red-50 text-red-700", yellow: "bg-sun-soft text-yellow-800" };
     return `

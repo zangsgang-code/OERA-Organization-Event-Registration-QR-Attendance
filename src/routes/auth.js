@@ -19,13 +19,12 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const rateLimit = require("express-rate-limit");
 const { requireRole, publicUser, homeFor } = require("../middleware/auth");
-const { isEmail, text, HttpError, hashPassword, passwordProblem } = require("../utils");
+const { isEmail, text, HttpError, hashPassword, passwordProblem, COURSES } = require("../utils");
 const { checkInviteCode, makeResetToken, readResetToken, passwordFingerprint } = require("../invites");
 const { appUrl } = require("../notify");
 
 const router = express.Router();
 
-const COURSES = ["BSCS", "BSIT", "BSIS", "BSEMC", "Other"];
 const POSITIONS = ["President", "Vice President", "Secretary", "Treasurer", "Auditor",
                    "Committee Head", "Faculty Adviser", "Member"];
 
@@ -213,13 +212,16 @@ router.put("/me", requireRole(), (req, res) => {
   validate([["fullName", fullName.length < 3, "Please enter your full name."]]);
 
   if (req.user.role === "student") {
-    const course = text(b.course, 20), yearLevel = Number(b.yearLevel);
+    // The course is locked after sign-up: some events are only for certain
+    // courses, so switching course would let a student skip that rule.
+    const yearLevel = Number(b.yearLevel);
+    const course = b.course === undefined ? req.user.course : text(b.course, 20);
     validate([
-      ["course", !COURSES.includes(course), "Please choose your course."],
+      ["course", course !== req.user.course, "Your course can't be changed here. Ask an officer of your organization if it is wrong."],
       ["yearLevel", !(yearLevel >= 1 && yearLevel <= 5), "Please choose your year level."],
     ]);
-    db.prepare("UPDATE users SET full_name = ?, course = ?, year_level = ? WHERE id = ?")
-      .run(fullName, course, yearLevel, req.user.id);
+    db.prepare("UPDATE users SET full_name = ?, year_level = ? WHERE id = ?")
+      .run(fullName, yearLevel, req.user.id);
   } else {
     const position = text(b.position, 50);
     validate([["position", !POSITIONS.includes(position), "Please choose your position."]]);

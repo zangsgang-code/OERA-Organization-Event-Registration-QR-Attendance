@@ -76,6 +76,11 @@ router.post("/:id/register", requireRole("student"), (req, res) => {
     if (event.timeStatus === "ended") throw new HttpError(400, "Registration is closed — this event has ended.");
     if (myTicket(db, req.user, id)) throw new HttpError(409, "You are already registered for this event.");
     if (event.stats.slotsLeft <= 0) throw new HttpError(400, "Sorry, this event is already full.");
+    // Course-exclusive event: only students of the listed courses may register
+    const only = event.allowedCourses;
+    if (only.length && !only.includes(req.user.course)) {
+      throw new HttpError(403, `This event is only for ${only.join(", ")} students.`);
+    }
 
     db.prepare("INSERT INTO registrations (event_id, user_id, code) VALUES (?, ?, ?)")
       .run(id, req.user.id, makeTicketCode());

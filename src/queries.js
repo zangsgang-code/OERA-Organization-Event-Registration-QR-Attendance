@@ -3,7 +3,7 @@
    Rows from SQLite use snake_case; the browser gets camelCase objects.
    ========================================================================== */
 
-const { timeStatus } = require("./utils");
+const { timeStatus, parseCourses } = require("./utils");
 
 // Every event query starts from this (adds organization name + live counts)
 const EVENT_SELECT = `
@@ -31,6 +31,7 @@ function toEvent(row) {
     startTime: row.start_time,
     endTime: row.end_time,
     capacity: row.capacity,
+    allowedCourses: parseCourses(row.allowed_courses), // [] = open to all courses
     organization: { id: row.organization_id, name: row.organization_name },
     status: row.status,                    // pending | approved | rejected
     timeStatus: timeStatus(row),           // upcoming | today | ended

@@ -31,9 +31,9 @@ function seed(db) {
     VALUES (@role, @full_name, @email, @password_hash, @organization_id, @position, @student_no, @course, @year_level)`);
   const insertEvent = db.prepare(`
     INSERT INTO events (organization_id, title, description, venue, date, start_time, end_time, capacity,
-                        status, review_note, reviewed_by, reviewed_at, created_by)
+                        allowed_courses, status, review_note, reviewed_by, reviewed_at, created_by)
     VALUES (@organization_id, @title, @description, @venue, @date, @start_time, @end_time, @capacity,
-            @status, @review_note, @reviewed_by, @reviewed_at, @created_by)`);
+            @allowed_courses, @status, @review_note, @reviewed_by, @reviewed_at, @created_by)`);
   const insertReg = db.prepare(`
     INSERT INTO registrations (event_id, user_id, code, registered_at, checked_in_at, check_in_method, checked_in_by)
     VALUES (?, ?, ?, ?, ?, ?, ?)`);
@@ -77,7 +77,7 @@ function seed(db) {
     const reviewedAt = at(isoDate(-15), "10:00");
     // Events are "approved" by default in the demo (reviewed by the given adviser)
     const ev = (o) => insertEvent.run({
-      description: "", status: "approved", review_note: null,
+      description: "", allowed_courses: null, status: "approved", review_note: null,
       reviewed_by: adviser, reviewed_at: reviewedAt, ...o,
     }).lastInsertRowid;
 
@@ -99,6 +99,11 @@ function seed(db) {
             description: "Team-based build session. Kits are provided; teams of 4.",
             venue: "Engineering Hall, Room 204", date: isoDate(14), start_time: "08:00", end_time: "17:00", capacity: 25 }), 10, 7, 0],
     ];
+
+    // Course-exclusive: every student sees it, only BSIT students can register
+    ev({ organization_id: css, created_by: officer, allowed_courses: "BSIT", title: "Networking Fundamentals Lab",
+         description: "Hands-on cabling, subnetting and router setup. Exclusive to BSIT students.",
+         venue: "Network Lab, ICT Building", date: isoDate(18), start_time: "13:00", end_time: "16:00", capacity: 35 });
 
     // Waiting for the adviser + one that was sent back
     ev({ organization_id: css, created_by: officer, status: "pending", reviewed_by: null, reviewed_at: null, title: "Cybersecurity Awareness Talk",

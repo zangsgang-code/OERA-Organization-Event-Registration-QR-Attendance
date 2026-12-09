@@ -166,11 +166,22 @@ describe("Login / logout", () => {
 });
 
 describe("Profile & password", () => {
-  test("student updates profile", async () => {
+  test("student updates profile (name and year level)", async () => {
     const agent = await loginAs(app, "student@oera.edu");
-    const res = await agent.put("/api/auth/me").send({ fullName: "Andrea M. Santos", course: "BSIT", yearLevel: 3 });
+    const res = await agent.put("/api/auth/me").send({ fullName: "Andrea M. Santos", yearLevel: 3 });
     expect(res.status).toBe(200);
-    expect(res.body.user).toMatchObject({ fullName: "Andrea M. Santos", course: "BSIT", yearLevel: 3 });
+    expect(res.body.user).toMatchObject({ fullName: "Andrea M. Santos", course: "BSCS", yearLevel: 3 });
+  });
+
+  test("a student's course is locked after sign-up", async () => {
+    const agent = await loginAs(app, "student@oera.edu"); // BSCS
+    const same = await agent.put("/api/auth/me").send({ fullName: "Andrea Santos", course: "BSCS", yearLevel: 2 });
+    expect(same.status).toBe(200);
+
+    const changed = await agent.put("/api/auth/me").send({ fullName: "Andrea Santos", course: "BSIT", yearLevel: 2 });
+    expect(changed.status).toBe(400);
+    expect(changed.body.fields.course).toBeDefined();
+    expect((await agent.get("/api/auth/me")).body.user.course).toBe("BSCS");
   });
 
   test("password change needs the current password", async () => {

@@ -46,6 +46,9 @@ CREATE TABLE IF NOT EXISTS events (
   start_time       TEXT    NOT NULL,              -- 'HH:MM'
   end_time         TEXT    NOT NULL,              -- 'HH:MM'
   capacity         INTEGER NOT NULL CHECK (capacity > 0),
+  -- Who may register: NULL = open to all courses,
+  -- otherwise a comma-separated list of courses, e.g. 'BSCS,BSIT'
+  allowed_courses  TEXT,
   status           TEXT    NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
   review_note      TEXT,
   reviewed_by      INTEGER REFERENCES users(id),

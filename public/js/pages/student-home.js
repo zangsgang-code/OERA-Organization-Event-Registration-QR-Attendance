@@ -7,7 +7,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   const me = await App.init({ area: "student", page: "home" });
 
   const { events, organizations } = await api.get("/api/events");
-  let when = "all", org = "all";
+  let when = "all", org = "all", onlyMine = false;
+  const isStudent = me?.role === "student";
 
   /* ---------- hero numbers ---------- */
   const stat = (n, label) => `<div><b class="block text-2xl leading-tight text-neo">${n}</b><span class="text-sm text-ash-400">${label}</span></div>`;
@@ -19,6 +20,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   /* ---------- organization chips ---------- */
   $("#org-chips").innerHTML = `<button class="chip active" data-org="all">All organizations</button>` +
     organizations.map((o) => `<button class="chip" data-org="${o.id}">${esc(o.name)}</button>`).join("");
+
+  /* ---------- "Open to my course" filter (students only) ---------- */
+  if (isStudent && events.some(UI.isExclusive)) {
+    const box = $("#course-filter");
+    box.classList.remove("hidden");
+    box.innerHTML = `<button class="chip inline-flex items-center gap-1.5" id="mine-chip">${Icon.with("check", "size-4")}Only events open to ${esc(me.course)}</button>`;
+    $("#mine-chip").addEventListener("click", (ev) => {
+      onlyMine = !onlyMine;
+      ev.currentTarget.classList.toggle("active", onlyMine);
+      render();
+    });
+  }
 
   /* ---------- "your next event" for a logged-in student ---------- */
   if (me?.role === "student") {
@@ -55,6 +68,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const list = events
       .filter(matchesWhen)
       .filter((e) => org === "all" || String(e.organization.id) === org)
+      .filter((e) => !onlyMine || UI.courseAllows(e, me))
       .filter((e) => !q || `${e.title} ${e.organization.name} ${e.venue} ${e.description}`.toLowerCase().includes(q));
 
     if (!list.length) {
@@ -64,12 +78,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     $("#event-grid").innerHTML = list.map((e) => {
       const full = e.stats.slotsLeft === 0;
+      const blocked = !UI.courseAllows(e, me); // exclusive event, not this student's course
       const action = e.isRegistered
         ? `<a class="btn btn-sm btn-dark" href="/my-tickets">${Icon.check} Registered</a>`
+        : blocked ? `<button class="btn btn-sm" disabled title="Only ${esc(UI.courseList(e))} students can register">${Icon.lock} Not for ${esc(me.course)}</button>`
         : full ? `<span class="badge badge-red">Full</span>`
         : `<a class="btn btn-sm btn-primary" href="/events/${e.id}">Register</a>`;
       return `
-        <article class="card flex flex-col overflow-hidden transition hover:border-sun">
+        <article class="card flex flex-col overflow-hidden transition hover:border-sun ${blocked ? "opacity-90" : ""}">
           <div class="flex gap-3.5 p-5">
             ${UI.dateChip(e.date)}
             <div class="min-w-0 flex-1">
@@ -78,6 +94,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 ${UI.timeBadge(e.timeStatus)}
               </div>
               <h3 class="mb-2 mt-0.5 text-base font-semibold">${esc(e.title)}</h3>
+              ${UI.isExclusive(e) ? `<div class="mb-2">${UI.courseBadge(e)}</div>` : ""}
               <div class="flex items-center gap-1.5 text-sm text-ash-500">${Icon.with("clock", "size-4")}${UI.time(e.startTime)} – ${UI.time(e.endTime)}</div>
               <div class="flex items-center gap-1.5 text-sm text-ash-500">${Icon.with("pin", "size-4")}${esc(e.venue)}</div>
               ${e.description ? `<p class="mt-2 line-clamp-2 text-sm text-ash-500">${esc(e.description)}</p>` : ""}
