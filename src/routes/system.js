@@ -28,4 +28,8 @@ router.get("/vendor/html5-qrcode.min.js", (req, res) => res.sendFile(scannerLib)
 
 router.use("/fonts", express.static(fontDir, { maxAge: "30d", immutable: true }));
 
+// Browsers ask for /favicon.ico by themselves: send them to the current tab icon.
+// (The icon has a new file name, so browsers can't keep showing an old cached one.)
+router.get("/favicon.ico", (req, res) => res.redirect(301, "/img/oera-icon.svg"));
+
 export default router;
