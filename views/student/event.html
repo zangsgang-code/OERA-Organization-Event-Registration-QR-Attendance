@@ -12,18 +12,30 @@
 <body data-page="home" class="flex min-h-screen flex-col">
   <header id="student-header"></header>
 
-  <main class="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 pt-7">
-    <a href="/" class="no-print text-sm">← All events</a>
+  <main class="mx-auto w-full max-w-7xl flex-1 px-5 pb-16 pt-5">
+    <a href="/" class="no-print inline-flex items-center gap-1 text-sm font-semibold">← All events</a>
 
-    <div id="content" class="mt-3 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+    <!-- Cover banner -->
+    <div id="banner" class="no-print relative mt-3 aspect-[2/1] overflow-hidden rounded-3xl bg-ash-100 sm:aspect-[3/1]"></div>
+
+    <div id="content" class="mt-7 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
       <!-- Left: event info -->
-      <section id="event-info" class="card p-6"></section>
-      <!-- Right: register box / ticket -->
-      <section id="action"></section>
+      <section id="event-info" class="min-w-0"></section>
+      <!-- Right: register box / ticket (sticks while you scroll) -->
+      <aside id="action" class="scroll-mt-24 lg:sticky lg:top-24"></aside>
     </div>
+
+    <!-- You may also like -->
+    <section id="similar-box" class="no-print mt-14 hidden">
+      <h2 class="text-2xl">You may also like</h2>
+      <div id="similar" class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"></div>
+    </section>
   </main>
 
-  <footer id="student-footer"></footer>
+  <!-- Phones: the register box is far down, so a bar at the bottom jumps to it -->
+  <div id="mobile-bar" class="no-print fixed inset-x-0 bottom-0 z-30 hidden border-t border-ash-200 bg-white/95 px-5 py-3 backdrop-blur lg:hidden"></div>
+
+  <footer id="student-footer" class="max-lg:pb-20"></footer>
 
   <script src="/js/api.js" defer></script>
   <script src="/js/courses.js" defer></script>

@@ -5,12 +5,13 @@
 
 import { describe, test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { request, makeApp, loginAs, eventBody, eventByTitle, assertFields } from "./helpers.js";
+import { request, makeApp, loginAs, eventBody, eventByTitle, assertFields, waitForMail } from "./helpers.js";
 import { createApp } from "../src/app.js";
 import { openDatabase } from "../src/db/database.js";
 import { createLockout } from "../src/services/lockout.js";
 import { makeResetToken, readResetToken } from "../src/services/invites.js";
 import { passwordProblem } from "../src/utils/passwords.js";
+import { isoDate } from "../src/utils/dates.js";
 
 const flush = () => new Promise((r) => setImmediate(r)); // let fire-and-forget mail finish
 
@@ -189,15 +190,33 @@ describe("e-mail notifications", () => {
   test("registering sends the student a confirmation", async () => {
     const { app, db, mailer } = await makeApp();
     const student = await loginAs(app, "student@oera.edu");
-    const event = db.prepare(`SELECT id, title FROM events WHERE status = 'approved' AND date >= date('now')
+    const event = db.prepare(`SELECT id, title FROM events WHERE status = 'approved' AND date >= ?
       AND id NOT IN (SELECT event_id FROM registrations WHERE user_id = (SELECT id FROM users WHERE email = 'student@oera.edu'))
-      ORDER BY date LIMIT 1`).get();
+      ORDER BY date LIMIT 1`).get(isoDate(1)); // local dates, like the app (SQLite's date('now') is UTC)
     const res = await student.post(`/api/events/${event.id}/register`);
     assert.equal(res.status, 201);
-    await flush();
+    assert.deepEqual(res.body.email, { sent: true, to: "student@oera.edu" }); // the page says where it went
+
+    // The QR picture is made asynchronously first, so wait for the message
+    const mail = await waitForMail(mailer);
     assert.equal(mailer.outbox.length, 1);
-    assertFields(mailer.outbox[0], { to: "student@oera.edu" });
-    assert.ok(mailer.outbox[0].subject.includes(event.title));
+    assertFields(mail, { to: "student@oera.edu" });
+    assert.ok(mail.subject.includes(event.title));
+    assert.ok(mail.text.includes(res.body.ticket.code), "text part has the ticket code");
+    assert.ok(mail.html.includes(res.body.ticket.code) && mail.html.includes("cid:ticket-qr"), "HTML part shows the QR");
+    assert.equal(mail.attachments[0].filename, `ticket-${res.body.ticket.code}.png`);
+    assert.equal(mail.attachments[0].content.subarray(1, 4).toString(), "PNG");
+  });
+
+  test("the e-mail escapes text typed by users (no HTML injection)", async () => {
+    const { registrationEmail } = await import("../src/services/emailTemplates.js");
+    const { html, text } = registrationEmail({
+      user: { fullName: "Ana" }, ticket: { code: "OERA-AAAA-BBBB" }, link: null,
+      event: { title: "<script>x</script>", date: "2026-12-14", startTime: "09:00", endTime: "13:30", venue: "Gym & Hall", organization: { name: "CSS" } },
+    });
+    assert.ok(!html.includes("<script>x"));
+    assert.ok(html.includes("&lt;script&gt;") && html.includes("Gym &amp; Hall"));
+    assert.ok(text.includes("Monday, Dec 14, 2026 · 9:00 AM – 1:30 PM"));
   });
 
   test("a new event e-mails the advisers; the review e-mails the officer", async () => {
@@ -243,7 +262,7 @@ describe("e-mail notifications", () => {
     const adviser = await loginAs(app, "adviser@oera.edu");
     await adviser.post(`/api/org/events/${created.body.event.id}/review`, { decision: "approve" });
     await student.post(`/api/events/${created.body.event.id}/register`);
-    await flush();
+    await waitForMail(mailer, (m) => m.subject.startsWith("You're registered"));
     mailer.outbox.length = 0;
 
     await officer.put(`/api/org/events/${created.body.event.id}`, eventBody({ title: "Change Me", venue: "New Venue" }));

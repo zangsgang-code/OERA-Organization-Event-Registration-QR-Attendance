@@ -5,8 +5,13 @@
      BREVO_API_KEY set -> Brevo transactional e-mail API (free tier, EXTERNAL API)
      SMTP_HOST set     -> any SMTP server through nodemailer
      neither           -> the message is printed to the console (local use)
-   send() always returns a Promise; it REJECTS when the provider fails, and
-   notify.js decides what to do with that (log it — never break a request).
+   send({ to, subject, text, html?, attachments? }) always returns a Promise;
+   it REJECTS when the provider fails, and notify.js decides what to do with
+   that (log it — never break a request).
+     attachments: [{ filename, content: Buffer, cid? }]  (cid = shown inside the HTML)
+
+   Render's FREE plan blocks SMTP ports 25/465/587, so on Render use Brevo
+   (it sends over HTTPS). Gmail SMTP is fine for local testing.
 
    Brevo docs: https://developers.brevo.com/reference/sendtransacemail
    MAIL_FROM must be a sender address you verified in Brevo.
@@ -30,13 +35,17 @@ export function createMailer(env = process.env) {
     return {
       provider: "brevo",
       enabled: true,
-      async send({ to, subject, text }) {
+      inlineImages: false, // Brevo can't show cid: pictures; they are attached instead
+      async send({ to, subject, text, html, attachments = [] }) {
         if (!to) return;
+        const body = { sender: parseAddress(from), to: [{ email: to }], subject, textContent: text };
+        if (html) body.htmlContent = html;
+        if (attachments.length) body.attachment = attachments.map((a) => ({ name: a.filename, content: Buffer.from(a.content).toString("base64") }));
         const res = await fetch(BREVO_URL, {
           method: "POST",
           signal: AbortSignal.timeout(8000),
           headers: { "api-key": env.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ sender: parseAddress(from), to: [{ email: to }], subject, textContent: text }),
+          body: JSON.stringify(body),
         });
         if (!res.ok) throw new Error(`Brevo returned ${res.status}`);
       },
@@ -54,8 +63,9 @@ export function createMailer(env = process.env) {
     return {
       provider: "smtp",
       enabled: true,
-      async send({ to, subject, text }) {
-        if (to) await transport.sendMail({ from, to, subject, text });
+      inlineImages: true,
+      async send({ to, subject, text, html, attachments = [] }) {
+        if (to) await transport.sendMail({ from, to, subject, text, html, attachments });
       },
     };
   }
@@ -64,8 +74,11 @@ export function createMailer(env = process.env) {
   return {
     provider: "console",
     enabled: false,
-    async send({ to, subject, text }) {
-      if (to && env.NODE_ENV !== "test") console.log(`\n✉  [e-mail not configured] To: ${to}\n   Subject: ${subject}\n${text}\n`);
+    inlineImages: true,
+    async send({ to, subject, text, attachments = [] }) {
+      if (!to || env.NODE_ENV === "test") return;
+      const files = attachments.length ? `   Attached: ${attachments.map((a) => a.filename).join(", ")}\n` : "";
+      console.log(`\n✉  [e-mail not configured] To: ${to}\n   Subject: ${subject}\n${files}${text}\n`);
     },
   };
 }
@@ -73,5 +86,5 @@ export function createMailer(env = process.env) {
 // For tests: remembers every message instead of sending it
 export function createTestMailer() {
   const outbox = [];
-  return { provider: "test", enabled: true, outbox, async send(msg) { if (msg.to) outbox.push(msg); } };
+  return { provider: "test", enabled: true, inlineImages: true, outbox, async send(msg) { if (msg.to) outbox.push(msg); } };
 }

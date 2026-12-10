@@ -60,6 +60,7 @@ export function toEvent(row) {
     endTime: row.end_time,
     capacity: row.capacity,
     allowedCourses: parseCourses(row.allowed_courses), // [] = open to all courses
+    category: row.category || "academic",
     organization: { id: row.organization_id, name: row.organization_name },
     status: row.status,                    // pending | approved | rejected
     timeStatus: timeStatus(row),           // upcoming | today | ended

@@ -73,7 +73,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="flex gap-3.5 p-5 pb-4">
           ${UI.dateChip(e.date)}
           <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-1.5">${UI.statusBadge(e.status)}${approved ? UI.timeBadge(e.timeStatus) : ""}${UI.courseBadge(e)}</div>
+            <div class="flex flex-wrap items-center gap-1.5">${UI.statusBadge(e.status)}${approved ? UI.timeBadge(e.timeStatus) : ""}${UI.courseBadge(e)}<span class="badge badge-blue">${Icon.with(UI.category(e.category).icon, "size-3")}${esc(UI.category(e.category).name)}</span></div>
             <h3 class="mb-2 mt-1.5 font-semibold">${esc(e.title)}</h3>
             <div class="flex items-center gap-1.5 text-sm text-ash-500">${Icon.with("clock", "size-4")}${UI.time(e.startTime)} – ${UI.time(e.endTime)}</div>
             <div class="flex items-center gap-1.5 text-sm text-ash-500">${Icon.with("pin", "size-4")}${esc(e.venue)}</div>
@@ -112,7 +112,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const modal = $("#event-modal"), form = $("#event-form");
 
   /* ---- "Who can register?" ---- */
-  const chip = "chip relative inline-flex items-center gap-1.5 has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-neo has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-neo/40";
+  const chip = "chip relative inline-flex items-center gap-1.5 has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-brand/40";
   $("#course-chips").innerHTML = Courses.GROUPS.map((g) => `
     <div>
       <div class="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-ash-400">${esc(g.name)}</div>
@@ -170,12 +170,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     const min = UI.todayISO();
     $("#date").min = min;
     if (e) {
-      for (const k of ["title", "date", "capacity", "startTime", "endTime", "venue", "description"]) form.elements[k].value = e[k];
+      for (const k of ["title", "date", "capacity", "startTime", "endTime", "venue", "description", "category"]) form.elements[k].value = e[k];
       setAudience(e.allowedCourses);
     } else {
       $("#date").value = UI.todayISO(7); // default: one week from today
+      $("#category").value = "academic";
       setAudience([]);
     }
+    $("#category").dispatchEvent(new Event("change")); // refresh the themed dropdown
     modal.showModal();
     checkHoliday();
     $("#title").focus();

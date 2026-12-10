@@ -47,4 +47,8 @@ export function migrate(db) {
   if (!hasColumn("users", "course_other")) {
     db.exec("ALTER TABLE users ADD COLUMN course_other TEXT");
   }
+  // v1.3 — event categories (older events become "academic")
+  if (!hasColumn("events", "category")) {
+    db.exec("ALTER TABLE events ADD COLUMN category TEXT NOT NULL DEFAULT 'academic'");
+  }
 }

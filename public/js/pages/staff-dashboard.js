@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     : `<a class="btn" href="/organizer/checkin">${Icon.scan} Open scanner</a>
        <a class="btn btn-primary" href="/organizer/events?new=1">${Icon.plus} Create event</a>`;
 
-  /* ---------- adviser: invite codes ---------- */
+  /* ---------- adviser: invitation codes ---------- */
   if (isAdviser) {
     api.get("/api/org/invites").then((inv) => {
       $("#invites-org").textContent = inv.organization;
@@ -39,20 +39,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     const t = d.today, s = t.stats;
     $("#today").classList.remove("hidden");
     $("#today").innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-5 rounded-xl border-l-[5px] border-neo bg-gradient-to-r from-ash-900 to-ash-800 px-6 py-5 text-white">
+      <div class="flex flex-wrap items-center justify-between gap-5 rounded-xl border-l-[5px] border-sun bg-gradient-to-r from-brand-950 to-brand-900 px-6 py-5 text-white">
         <div>
-          <div class="text-xs font-semibold uppercase tracking-widest text-neo">Happening today</div>
+          <div class="text-xs font-semibold uppercase tracking-widest text-sun">Happening today</div>
           <h2 class="mt-0.5 text-xl font-bold">${esc(t.title)}</h2>
-          <div class="text-sm text-ash-300">${UI.time(t.startTime)} – ${UI.time(t.endTime)} · ${esc(t.venue)}</div>
+          <div class="text-sm text-brand-100">${UI.time(t.startTime)} – ${UI.time(t.endTime)} · ${esc(t.venue)}</div>
         </div>
         <div class="flex flex-wrap items-center gap-5">
           <div class="w-56">
-            <div class="mb-1.5 text-sm text-ash-300"><b class="text-white">${s.present}</b> of ${s.registered} checked in (${s.rate}%)</div>
-            <div class="bar green bg-white/20"><span style="width:${s.rate}%"></span></div>
+            <div class="mb-1.5 text-sm text-brand-100"><b class="text-white">${s.present}</b> of ${s.registered} checked in (${s.rate}%)</div>
+            <div class="bar sun bg-white/20"><span style="width:${s.rate}%"></span></div>
           </div>
           ${isAdviser
-            ? `<a class="btn btn-primary" href="/organizer/reports?event=${t.id}">${Icon.chart} Live report</a>`
-            : `<a class="btn btn-primary" href="/organizer/checkin?event=${t.id}">${Icon.scan} Start check-in</a>`}
+            ? `<a class="btn btn-accent" href="/organizer/reports?event=${t.id}">${Icon.chart} Live report</a>`
+            : `<a class="btn btn-accent" href="/organizer/checkin?event=${t.id}">${Icon.scan} Start check-in</a>`}
         </div>
       </div>`;
   }
@@ -101,13 +101,13 @@ document.addEventListener("DOMContentLoaded", async () => {
           ${e.status === "rejected" && e.reviewNote ? `<div class="notice notice-warn mt-2 text-xs"><b>Adviser:</b> ${esc(e.reviewNote)}</div>` : ""}
         </li>`).join("") +
       `<li class="px-5 py-3"><a class="btn btn-sm w-full" href="/organizer/${isAdviser ? "approvals" : "events"}">${isAdviser ? "Review now" : "Open events"}</a></li>`
-    : `<li class="px-5 py-4 text-sm text-ash-500">${Icon.with("checkCircle", "mr-1 inline size-4 text-neo-ink")} All caught up.</li>`;
+    : `<li class="px-5 py-4 text-sm text-ash-500">${Icon.with("checkCircle", "mr-1 inline size-4 text-brand-ink")} All caught up.</li>`;
 
   /* ---------- recent check-ins ---------- */
   $("#recent").innerHTML = d.recentCheckIns.length
     ? d.recentCheckIns.map((r) => `
         <li class="flex items-center gap-3 border-b border-ash-200 px-5 py-2.5 last:border-b-0">
-          <div class="grid size-8 shrink-0 place-items-center rounded-full bg-neo-soft text-xs font-bold text-neo-ink">${esc(UI.initials(r.student.fullName))}</div>
+          <div class="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand-ink">${esc(UI.initials(r.student.fullName))}</div>
           <div class="min-w-0 flex-1">
             <div class="truncate text-sm font-semibold">${esc(r.student.fullName)}</div>
             <div class="truncate text-xs text-ash-500">${esc(r.eventTitle || "")}</div>

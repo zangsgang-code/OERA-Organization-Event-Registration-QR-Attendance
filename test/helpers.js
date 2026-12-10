@@ -109,6 +109,17 @@ export function eventBody(overrides = {}) {
   };
 }
 
+// Waits (max 1 s) until an e-mail matching `match` is in the test outbox.
+// Mail is sent fire-and-forget, so it can arrive just after the response.
+export async function waitForMail(mailer, match = () => true) {
+  for (let i = 0; i < 100; i++) {
+    const mail = mailer.outbox.find(match);
+    if (mail) return mail;
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  throw new Error("No matching e-mail was sent");
+}
+
 // Find a seeded event by title
 export const eventByTitle = (db, title) => db.prepare("SELECT * FROM events WHERE title = ?").get(title);
 

@@ -11,24 +11,24 @@
 <!-- OFFICERS & ADVISERS · Create account (URL: /organizer/signup) -->
 <body data-area="staff" data-page="staff-signup" class="grid grid-cols-1 min-h-screen lg:grid-cols-[1fr_1.15fr]">
 
-  <aside class="flex flex-col bg-gradient-to-br from-ash-900 to-ash-800 px-7 py-8 text-white lg:px-12 lg:py-11">
+  <aside class="flex flex-col bg-gradient-to-br from-brand-950 to-brand-900 px-7 py-8 text-white lg:px-12 lg:py-11">
     <a href="/" class="flex items-center gap-2.5 text-white no-underline hover:no-underline">
-      <span class="grid grid-cols-1 size-9 place-items-center rounded-lg bg-neo text-ash-900"><span data-icon="qr"></span></span>
-      <span class="leading-tight"><b class="block">OERA</b><span class="text-[11px] uppercase tracking-wider text-ash-400">Organizer</span></span>
+      <span class="grid grid-cols-1 size-9 place-items-center rounded-lg bg-brand text-white"><span data-icon="qr"></span></span>
+      <span class="leading-tight"><b class="block">OERA</b><span class="text-[11px] uppercase tracking-wider text-brand-200">Organizer</span></span>
     </a>
-    <h1 class="mt-10 max-w-md text-3xl font-bold lg:mt-auto lg:text-4xl">Set up your <span class="text-neo">organization</span> in a minute.</h1>
-    <p class="mt-3 max-w-md text-ash-300">Your account is linked to one organization. You'll only see that organization's events and students.</p>
+    <h1 class="mt-10 max-w-md text-3xl font-bold lg:mt-auto lg:text-4xl">Set up your <span class="text-sun">organization</span> in a minute.</h1>
+    <p class="mt-3 max-w-md text-brand-100">Your account is linked to one organization. You'll only see that organization's events and students.</p>
     <div class="mb-auto mt-7 space-y-3 max-lg:hidden">
       <div class="rounded-xl border border-white/10 bg-white/5 p-4">
-        <div class="flex items-center gap-2 font-semibold text-neo"><span data-icon="calendar" class="size-4"></span> Officer</div>
-        <p class="mt-1 text-sm text-ash-300">Creates events, scans QR tickets at the door, manages attendance.</p>
+        <div class="flex items-center gap-2 font-semibold text-sun"><span data-icon="calendar" class="size-4"></span> Officer</div>
+        <p class="mt-1 text-sm text-brand-100">Creates events, scans QR tickets at the door, manages attendance.</p>
       </div>
       <div class="rounded-xl border border-white/10 bg-white/5 p-4">
-        <div class="flex items-center gap-2 font-semibold text-neo"><span data-icon="shield" class="size-4"></span> Adviser</div>
-        <p class="mt-1 text-sm text-ash-300">Approves or rejects events before students can register. Views all reports.</p>
+        <div class="flex items-center gap-2 font-semibold text-sun"><span data-icon="shield" class="size-4"></span> Adviser</div>
+        <p class="mt-1 text-sm text-brand-100">Approves or rejects events before students can register. Views all reports.</p>
       </div>
     </div>
-    <div class="mt-8 flex flex-wrap items-center gap-3 text-sm text-ash-400 max-lg:hidden">
+    <div class="mt-8 flex flex-wrap items-center gap-3 text-sm text-brand-200 max-lg:hidden">
       <span>Already have an account?</span>
       <a class="btn btn-sm btn-outline-light" href="/organizer"><span data-icon="user" class="size-4"></span> Log in</a>
     </div>
@@ -44,12 +44,12 @@
         <div class="field mb-4">
           <span class="label">I am a…</span>
           <div class="grid grid-cols-2 gap-3">
-            <label class="card flex cursor-pointer items-center gap-3 p-4 hover:border-sun has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-neo">
-              <input type="radio" name="role" value="officer" class="size-4 accent-neo" checked />
+            <label class="card flex cursor-pointer items-center gap-3 p-4 hover:border-brand-200 has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:checked]:text-brand-ink has-[:checked]:ring-2 has-[:checked]:ring-brand/30">
+              <input type="radio" name="role" value="officer" class="size-4 accent-brand" checked />
               <span><b class="block">Officer</b><span class="text-xs opacity-75">Runs events &amp; check-in</span></span>
             </label>
-            <label class="card flex cursor-pointer items-center gap-3 p-4 hover:border-sun has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-neo">
-              <input type="radio" name="role" value="adviser" class="size-4 accent-neo" />
+            <label class="card flex cursor-pointer items-center gap-3 p-4 hover:border-brand-200 has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:checked]:text-brand-ink has-[:checked]:ring-2 has-[:checked]:ring-brand/30">
+              <input type="radio" name="role" value="adviser" class="size-4 accent-brand" />
               <span><b class="block">Adviser</b><span class="text-xs opacity-75">Approves events</span></span>
             </label>
           </div>
@@ -70,9 +70,9 @@
             <span class="field-error"></span>
           </div>
           <div class="field sm:col-span-2">
-            <label class="label" for="inviteCode" id="invite-label">Invite code</label>
+            <label class="label" for="inviteCode" id="invite-label">Invitation code</label>
             <input class="input font-mono uppercase" id="inviteCode" name="inviteCode" autocomplete="off" placeholder="ABCDE-FGHJK" />
-            <span class="hint" id="invite-hint">Joining an existing organization? Ask its adviser for the code (it is on their Dashboard).</span>
+            <span class="hint" id="invite-hint">Joining an existing organization? Ask its adviser for the invitation code (it is on their Dashboard).</span>
             <span class="field-error"></span>
           </div>
           <div class="field">

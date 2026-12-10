@@ -11,54 +11,87 @@ document.addEventListener("DOMContentLoaded", async () => {
   const me = await App.init({ area: "student", page: "home" });
   const id = location.pathname.split("/").pop();
 
-  let event, ticket;
+  let event, ticket, emailNote = null;
   try {
     ({ event, ticket } = await api.get(`/api/events/${id}`));
   } catch {
+    $("#banner").remove();
     $("#content").innerHTML = `<div class="card lg:col-span-2">${UI.empty("calendar", "Event not found", "The link may be wrong, or the event was removed.")}
       <div class="pb-8 text-center"><a class="btn btn-primary" href="/">Browse events</a></div></div>`;
     return;
   }
   document.title = `${event.title} · OERA`;
 
+  /* ---------------------------------------------------- banner */
+  const cat = UI.category(event.category);
+  $("#banner").innerHTML = `${UI.cover(event)}
+    <span class="cat-pill absolute left-4 top-4 text-sm">${Icon.with(cat.icon, "size-4")}${esc(cat.name)}</span>`;
+
   /* ---------------------------------------------------- event info */
   function renderInfo() {
     const s = event.stats;
+    const d = new Date(event.date + "T00:00:00");
+    const section = (title, body) => `<section class="mt-8"><h2 class="text-xl">${title}</h2><div class="mt-3">${body}</div></section>`;
     $("#event-info").innerHTML = `
-      <div class="flex items-start justify-between gap-2">
-        <div class="text-sm font-semibold uppercase tracking-wide text-neo-ink">${esc(event.organization.name)}</div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="event-when text-base">${d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</span>
         ${UI.timeBadge(event.timeStatus)}
       </div>
-      <h1 class="mb-4 mt-1.5">${esc(event.title)}</h1>
-      <div class="space-y-1.5 text-ash-600">
-        <div class="flex items-center gap-2">${Icon.with("calendar", "size-4")}${UI.date(event.date)}</div>
-        <div class="flex items-center gap-2">${Icon.with("clock", "size-4")}${UI.time(event.startTime)} – ${UI.time(event.endTime)}</div>
-        <div class="flex items-center gap-2">${Icon.with("pin", "size-4")}${esc(event.venue)}</div>
+      <h1 class="mt-2 text-3xl leading-tight sm:text-4xl">${esc(event.title)}</h1>
+
+      <!-- organizer strip -->
+      <div class="mt-5 flex items-center gap-3 rounded-2xl bg-ash-50 p-4">
+        <div class="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-sm font-extrabold text-white">${esc(UI.initials(event.organization.name))}</div>
+        <div class="min-w-0 flex-1">
+          <div class="text-sm text-ash-500">By</div>
+          <div class="truncate font-bold">${esc(event.organization.name)}</div>
+        </div>
+        <span class="badge badge-blue max-sm:hidden">${Icon.with("shield", "size-3")}Adviser approved</span>
       </div>
+
       ${UI.isExclusive(event) ? `
-        <div class="notice notice-warn mt-4 flex items-start gap-2">
+        <div class="notice notice-warn mt-5 flex items-start gap-2">
           ${Icon.with("lock", "mt-0.5 size-4")}
           <div><b>Exclusive to ${esc(UI.courseList(event))} students.</b>
           Students from other courses can view this event but can't register.</div>
         </div>` : ""}
-      ${event.description ? `<p class="mt-4 whitespace-pre-line text-ash-700">${esc(event.description)}</p>` : ""}
-      <div class="mt-6">
-        <div class="mb-1.5 flex justify-between text-sm text-ash-500"><span>${s.registered} registered</span><span>${s.slotsLeft} slot(s) left</span></div>
-        <div class="bar green"><span style="width:${Math.min(100, (s.registered / event.capacity) * 100)}%"></span></div>
-      </div>
-      <div class="mt-5 flex items-center gap-2 text-xs text-ash-500">${Icon.with("shield", "size-4 text-neo-ink")} Approved by the organization's adviser</div>
-      <div class="no-print mt-6 flex items-center gap-4 rounded-lg border border-ash-200 p-4">
+
+      ${section("Date and time", `
+        <div class="flex items-start gap-3 text-ash-700">
+          <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand-ink">${Icon.calendar}</span>
+          <div><div class="font-semibold text-ash-950">${UI.date(event.date)}</div><div>${UI.time(event.startTime)} – ${UI.time(event.endTime)}</div></div>
+        </div>`)}
+      ${section("Location", `
+        <div class="flex items-start gap-3 text-ash-700">
+          <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand-ink">${Icon.pin}</span>
+          <div><div class="font-semibold text-ash-950">${esc(event.venue)}</div><div class="text-sm">On campus</div></div>
+        </div>`)}
+      ${section("About this event", event.description
+        ? `<p class="whitespace-pre-line leading-relaxed text-ash-700">${esc(event.description)}</p>`
+        : `<p class="text-ash-500">The organizers haven't added a description yet.</p>`)}
+      ${section("Seats", `
+        <div class="mb-1.5 flex justify-between text-sm text-ash-600"><span><b class="text-ash-950">${s.registered}</b> registered</span><span>${s.slotsLeft} of ${event.capacity} seats left</span></div>
+        <div class="bar blue"><span style="width:${Math.min(100, (s.registered / event.capacity) * 100)}%"></span></div>`)}
+
+      <div class="no-print mt-8 flex flex-wrap items-center gap-4 rounded-2xl border border-ash-200 p-4">
         <div class="relative grid size-28 shrink-0 place-items-center">
           <div id="qr-loading" class="absolute inset-0 animate-pulse rounded-md bg-ash-100" aria-hidden="true"></div>
           <img id="poster-qr" class="relative hidden size-28" width="112" height="112" alt="QR code that opens this event page" />
         </div>
-        <div class="min-w-0">
-          <b class="block">Share this event</b>
+        <div class="min-w-0 flex-1">
+          <b class="flex items-center gap-1.5">${Icon.with("share", "size-4 text-brand-ink")}Share this event</b>
           <p class="text-sm text-ash-500">Scan to open this page on a phone. Print it on posters.</p>
           <p id="qr-status" class="mt-1 text-sm text-ash-500" role="status">Loading QR code…</p>
-          <a id="qr-download" class="mt-1 hidden text-sm" href="/api/events/${event.id}/poster-qr.png?size=600&download=1">Download QR (PNG)</a>
+          <div class="mt-1 flex flex-wrap gap-x-4">
+            <a id="qr-download" class="hidden text-sm font-semibold" href="/api/events/${event.id}/poster-qr.png?size=600&download=1">Download QR (PNG)</a>
+            <button id="copy-link" class="cursor-pointer text-sm font-semibold text-brand-ink hover:underline">Copy link</button>
+          </div>
         </div>
       </div>`;
+    $("#copy-link").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(location.href); UI.toast("Link copied"); }
+      catch { UI.toast("Copy the address from your browser's address bar", "error"); }
+    });
     loadPosterQr();
   }
 
@@ -80,8 +113,20 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   /* ---------------------------------------------------- right side */
+  function renderMobileBar() {
+    const bar = $("#mobile-bar");
+    const label = ticket ? "View my ticket" : event.timeStatus === "ended" ? "Event ended" : event.stats.slotsLeft === 0 ? "Full" : "Register";
+    bar.classList.remove("hidden");
+    bar.innerHTML = `
+      <div class="mx-auto flex max-w-xl items-center justify-between gap-3">
+        <div><b class="text-lg">Free</b> <span class="text-sm text-ash-500">· ${event.stats.slotsLeft} seats left</span></div>
+        <a class="btn ${ticket ? "" : "btn-primary"}" href="#action">${label}</a>
+      </div>`;
+  }
+
   function renderAction() {
     const box = $("#action");
+    renderMobileBar();
 
     // Already registered -> show the ticket
     if (ticket) {
@@ -89,6 +134,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="no-print mb-4 text-center">
           <h2 class="text-xl font-bold">You're registered! 🎉</h2>
           <p class="text-sm text-ash-500">Show this QR at the entrance. It's also in <a href="/my-tickets">My Tickets</a>.</p>
+          ${emailNote ? `<p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1 text-sm font-semibold text-green-800">${Icon.with("mail", "size-4")}Confirmation sent to ${esc(emailNote)}</p>` : ""}
         </div>
         ${Ticket.card(ticket, event, { fullName: me.fullName, studentNo: me.studentNo, course: UI.courseName(me), yearLevel: me.yearLevel })}
         <div class="no-print mt-5 flex flex-wrap justify-center gap-2">
@@ -133,12 +179,19 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="font-semibold">${esc(me.fullName)}</div>
           <div class="text-ash-500">${esc(me.studentNo)} · ${esc(UI.courseName(me))} ${UI.yearLabel(me.yearLevel)} · ${esc(me.email)}</div>
         </div>
-        <label class="mb-4 flex items-center gap-2 text-sm text-ash-700"><input type="checkbox" id="agree" class="size-4 accent-neo-ink" /> I will attend and show my QR code at the entrance.</label>
+        <label class="mb-4 flex items-center gap-2 text-sm text-ash-700"><input type="checkbox" id="agree" class="size-4 accent-brand" /> I will attend and show my QR code at the entrance.</label>
         <button class="btn btn-primary btn-lg w-full" id="btn-register">Register &amp; get QR ticket</button>
         <p class="mt-3 text-center text-xs text-ash-500">Your QR code is unique to you and can only be scanned once.</p>`;
     }
 
-    box.innerHTML = `<div class="card"><div class="card-header"><h2>Register for this event</h2></div><div class="p-5">${body}</div></div>`;
+    box.innerHTML = `
+      <div class="card overflow-hidden">
+        <div class="flex items-center justify-between gap-3 border-b border-ash-200 px-5 py-4">
+          <div><div class="text-2xl font-extrabold">Free</div><div class="text-sm text-ash-500">${event.stats.slotsLeft} seat${event.stats.slotsLeft === 1 ? "" : "s"} left</div></div>
+          ${UI.timeBadge(event.timeStatus)}
+        </div>
+        <div class="p-5">${body}</div>
+      </div>`;
     $("#btn-register")?.addEventListener("click", register);
   }
 
@@ -146,13 +199,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   async function register(ev) {
     if (!$("#agree").checked) return UI.toast("Please tick the box to confirm.", "error");
     try {
+      let email;
       await UI.busy(ev.currentTarget, async () => {
-        ({ ticket } = await api.post(`/api/events/${event.id}/register`));
+        ({ ticket, email } = await api.post(`/api/events/${event.id}/register`));
         ({ event } = await api.get(`/api/events/${event.id}`));
       });
+      emailNote = email?.sent ? email.to : null;
       renderInfo();
       renderAction();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      UI.toast(emailNote ? `You're registered! Your ticket was e-mailed to ${emailNote}.` : "You're registered! Your ticket is in My Tickets.");
+      $("#action").scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (err) {
       UI.toast(err.message, "error");
     }
@@ -170,6 +226,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       UI.toast(err.message, "error");
     }
   }
+
+  /* ---------------------------------------------------- you may also like */
+  api.get(`/api/events/${event.id}/similar`).then(({ suggestions }) => {
+    if (!suggestions.length) return;
+    $("#similar-box").classList.remove("hidden");
+    $("#similar").innerHTML = suggestions.map((e) => UI.eventCard(e, me, { reason: e.reason })).join("");
+  }).catch(() => {});
 
   renderInfo();
   renderAction();

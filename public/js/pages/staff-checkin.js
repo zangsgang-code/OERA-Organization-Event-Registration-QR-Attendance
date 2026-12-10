@@ -49,7 +49,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const recent = attendees.filter((a) => a.checkedInAt).sort((a, b) => b.checkedInAt.localeCompare(a.checkedInAt)).slice(0, 6);
     $("#recent").innerHTML = recent.length ? recent.map((a) => `
       <li class="flex items-center gap-3 border-b border-ash-200 px-5 py-2.5 last:border-b-0">
-        <div class="grid size-8 shrink-0 place-items-center rounded-full bg-neo-soft text-xs font-bold text-neo-ink">${esc(UI.initials(a.student.fullName))}</div>
+        <div class="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand-ink">${esc(UI.initials(a.student.fullName))}</div>
         <div class="min-w-0 flex-1">
           <div class="truncate text-sm font-semibold">${esc(a.student.fullName)}</div>
           <div class="text-xs text-ash-500">${esc(a.student.studentNo)}${a.checkInMethod === "manual" ? " · manual" : ""}</div>
@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const who = a ? `<div class="text-lg font-semibold text-ash-950">${esc(a.student.fullName)}</div>
                      <div class="text-sm">${esc(a.student.studentNo)} · ${esc(UI.courseName(a.student))} ${a.student.yearLevel}</div>` : "";
     const look = {
-      ok:            ["border-green-300 bg-neo-soft", "bg-neo text-ash-900", "check", "text-neo-ink", "Checked in",
+      ok:            ["border-green-300 bg-brand-soft", "bg-brand text-ash-900", "check", "text-brand-ink", "Checked in",
                       `${who}<div class="mt-1 text-sm">at ${a ? UI.clock(a.checkedInAt) : ""}</div>`],
       duplicate:     ["border-orange-300 bg-orange-50", "bg-orange-600 text-white", "alert", "text-orange-700", "Already checked in",
                       `${who}<div class="mt-1 text-sm">This ticket was already used at ${a ? UI.clock(a.checkedInAt) : ""}.</div>`],

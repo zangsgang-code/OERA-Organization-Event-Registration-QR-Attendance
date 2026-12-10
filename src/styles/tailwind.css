@@ -13,74 +13,93 @@
 @source "../../views";
 @source "../../public/js";
 
+/* ------------------------------------------------------------------ FONT
+   Plus Jakarta Sans (variable), shipped with the app — no outside CDN.
+   Served from node_modules at /fonts by src/routes/system.js             */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2-variations");
+}
+
 /* ------------------------------------------------------------------ THEME
-   PRIMARY  = Neo Green   -> neo-*
-   SECONDARY= Grey        -> ash-*
-   BUTTONS & HOVERS = Yellow -> sun-*
-   Use them like: bg-neo, text-neo-ink, bg-ash-900, hover:bg-sun ...      */
+   PRIMARY   = Blue    -> brand-*   (buttons, links, active states)
+   SECONDARY = Yellow  -> sun-*     (highlights, tags, call-outs; dark text on it)
+   NEUTRAL   = Grey    -> ash-*
+   Use them like: bg-brand, text-brand-ink, bg-brand-950, bg-sun ...       */
 @theme {
-  --color-neo: #39ff14;
-  --color-neo-ink: #128a06;      /* darker green for readable text on white */
-  --color-neo-soft: #ebffe5;
+  --color-brand: #2453ff;
+  --color-brand-600: #1a3fe0;
+  --color-brand-700: #1433b8;
+  --color-brand-ink: #1d45d6;     /* blue for text on white (6:1 contrast) */
+  --color-brand-soft: #edf2ff;
+  --color-brand-100: #dce5ff;
+  --color-brand-200: #b9cbff;
+  --color-brand-900: #10267a;
+  --color-brand-950: #0b1b4d;     /* navy for dark sections */
 
-  --color-ash-50: #f3f4f5;
-  --color-ash-100: #eceef0;
-  --color-ash-200: #e2e4e7;
-  --color-ash-300: #c4c8cd;
-  --color-ash-400: #9ba0a6;
-  --color-ash-500: #6b7178;
-  --color-ash-600: #5a6067;
-  --color-ash-700: #3d4248;
-  --color-ash-800: #33373c;
-  --color-ash-900: #1d1f22;
-  --color-ash-950: #17191c;
+  --color-sun: #ffc531;
+  --color-sun-600: #f2b200;
+  --color-sun-soft: #fff6db;
 
-  --color-sun: #ffd60a;
-  --color-sun-600: #f5c400;
-  --color-sun-soft: #fff8d1;
+  --color-ash-50: #f5f7fa;
+  --color-ash-100: #eef1f5;
+  --color-ash-200: #e3e7ee;
+  --color-ash-300: #c9cfd9;
+  --color-ash-400: #9aa3b2;
+  --color-ash-500: #687385;
+  --color-ash-600: #566173;
+  --color-ash-700: #3b4556;
+  --color-ash-800: #2a3242;
+  --color-ash-900: #1a2030;
+  --color-ash-950: #111827;
 
-  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
 }
 
 /* ------------------------------------------------------------------ BASE */
 @layer base {
-  body { @apply bg-ash-50 text-ash-950 antialiased; }
-  a { @apply text-neo-ink; }
+  body { @apply bg-white text-ash-950 antialiased; }
+  a { @apply text-brand-ink; }
   a:hover { @apply underline decoration-sun decoration-[3px] underline-offset-[3px]; }
-  h1 { @apply text-2xl font-bold tracking-tight; }
-  h2 { @apply text-lg font-semibold; }
+  h1 { @apply text-2xl font-extrabold tracking-tight; }
+  h2 { @apply text-lg font-bold tracking-tight; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
   /* default icon size (components/utilities can override it) */
   .icon { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
 }
 
 /* ------------------------------------------------------------ COMPONENTS */
 @layer components {
-  /* Buttons — yellow is the button color, every button hovers yellow */
+  /* Buttons — blue is the main action, yellow highlights, white for the rest */
   .btn {
     @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-ash-200 bg-white
            px-4 py-2 text-sm font-semibold text-ash-950 no-underline transition
-           hover:border-sun hover:bg-sun-soft hover:no-underline active:translate-y-px
-           disabled:cursor-not-allowed disabled:opacity-50;
+           hover:border-brand-200 hover:bg-brand-soft hover:text-brand-700 hover:no-underline active:translate-y-px
+           disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-ash-200 disabled:hover:bg-white disabled:hover:text-ash-950;
   }
   .btn svg { @apply size-4; }
-  .btn-primary { @apply border-sun bg-sun hover:border-sun-600 hover:bg-sun-600; }
-  .btn-dark { @apply border-ash-900 bg-ash-900 text-white hover:border-sun hover:bg-sun hover:text-ash-950; }
-  .btn-outline-light { @apply border-white/30 bg-transparent text-ash-100 hover:border-sun hover:bg-sun hover:text-ash-950; }
+  .btn-primary { @apply border-brand bg-brand text-white shadow-sm shadow-brand/25 hover:border-brand-600 hover:bg-brand-600 hover:text-white; }
+  .btn-accent { @apply border-sun bg-sun text-ash-950 hover:border-sun-600 hover:bg-sun-600 hover:text-ash-950; }
+  .btn-dark { @apply border-brand-950 bg-brand-950 text-white hover:border-brand-900 hover:bg-brand-900 hover:text-white; }
+  .btn-outline-light { @apply border-white/35 bg-transparent text-white hover:border-sun hover:bg-sun hover:text-ash-950; }
   .btn-danger { @apply text-red-700 hover:border-red-300 hover:bg-red-50; }
   .btn-sm { @apply px-3 py-1.5 text-xs; }
   .btn-lg { @apply px-5 py-3 text-base; }
   .btn-icon { @apply p-2; }
 
   /* Cards */
-  .card { @apply rounded-xl border border-ash-200 bg-white shadow-[0_1px_2px_rgba(23,25,28,.05),0_4px_16px_rgba(23,25,28,.05)]; }
+  .card { @apply rounded-xl border border-ash-200 bg-white shadow-[0_1px_2px_rgba(17,24,39,.04),0_6px_20px_rgba(17,24,39,.05)]; }
   .card-header { @apply flex flex-wrap items-center justify-between gap-3 border-b border-ash-200 px-5 py-4; }
 
   /* Form fields */
   .label { @apply mb-1.5 block text-sm font-semibold text-ash-700; }
   .input {
     @apply w-full rounded-lg border border-ash-200 bg-white px-3 py-2.5 text-[15px] text-ash-950
-           placeholder:text-ash-400 focus:border-neo-ink focus:outline-none focus:ring-3 focus:ring-neo/30
+           placeholder:text-ash-400 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/20
            disabled:bg-ash-50 disabled:text-ash-500;
   }
   .field-error { @apply mt-1 hidden text-xs text-red-700; }
@@ -92,8 +111,9 @@
   .badge { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold; }
   .badge-dot::before { content: ""; @apply size-1.5 rounded-full bg-current; }
   .badge-grey   { @apply border-ash-200 bg-ash-100 text-ash-700; }
-  .badge-today  { @apply border-ash-900 bg-ash-900 text-neo; }
-  .badge-green  { @apply border-green-200 bg-neo-soft text-neo-ink; }
+  .badge-today  { @apply border-sun bg-sun text-ash-950; }
+  .badge-blue   { @apply border-brand-100 bg-brand-soft text-brand-ink; }
+  .badge-green  { @apply border-green-200 bg-green-50 text-green-800; }
   .badge-red    { @apply border-red-200 bg-red-50 text-red-700; }
   .badge-orange { @apply border-orange-200 bg-orange-50 text-orange-700; }
   .badge-yellow { @apply border-yellow-300 bg-sun-soft text-yellow-800; }
@@ -101,46 +121,64 @@
   /* Progress bar */
   .bar { @apply h-2 overflow-hidden rounded-full bg-ash-200; }
   .bar > span { @apply block h-full rounded-full bg-ash-600 transition-all; }
-  .bar.green > span { @apply bg-neo; }
+  .bar.green > span { @apply bg-green-500; }
+  .bar.blue > span { @apply bg-brand; }
+  .bar.sun > span { @apply bg-sun; }
 
   /* Tabs */
   .tabs { @apply inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-ash-100 p-1; }
   .tabs button { @apply shrink-0; }
-  .tabs button { @apply cursor-pointer rounded-md px-3.5 py-1.5 text-sm font-semibold text-ash-500 hover:bg-sun-soft hover:text-ash-950; }
-  .tabs button.active { @apply bg-ash-900 text-neo hover:bg-ash-900; }
+  .tabs button { @apply cursor-pointer rounded-md px-3.5 py-1.5 text-sm font-semibold text-ash-500 hover:bg-white hover:text-ash-950; }
+  .tabs button.active { @apply bg-white text-brand-ink shadow-sm hover:bg-white; }
+
+  /* Underlined tabs (student homepage: All / For you / Today ...) */
+  .line-tabs { @apply flex gap-6 overflow-x-auto border-b border-ash-200; }
+  .line-tabs button { @apply -mb-px shrink-0 cursor-pointer border-b-[3px] border-transparent pb-3 pt-1 text-[15px] font-semibold text-ash-500 hover:text-ash-950; }
+  .line-tabs button.active { @apply border-brand text-brand-ink; }
 
   /* Chips (filters) */
-  .chip { @apply cursor-pointer rounded-full border border-ash-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-ash-700 hover:border-sun hover:bg-sun-soft; }
-  .chip.active { @apply border-ash-900 bg-ash-900 text-neo; }
+  .chip { @apply cursor-pointer rounded-full border border-ash-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-ash-700 hover:border-brand-200 hover:bg-brand-soft; }
+  .chip.active { @apply border-brand bg-brand text-white; }
 
   /* Sidebar links (staff area) */
-  .side-link { @apply flex items-center gap-3 rounded-lg px-2.5 py-2 text-[15px] font-medium text-ash-300 no-underline hover:bg-sun/15 hover:text-sun hover:no-underline; }
+  .side-link { @apply flex items-center gap-3 rounded-lg px-2.5 py-2 text-[15px] font-medium text-ash-600 no-underline hover:bg-ash-100 hover:text-ash-950 hover:no-underline; }
   .side-link svg { @apply size-[18px]; }
-  .side-link.active { @apply bg-neo/10 text-neo shadow-[inset_3px_0_0_var(--color-neo)]; }
+  .side-link.active { @apply bg-brand-soft font-semibold text-brand-ink shadow-[inset_3px_0_0_var(--color-brand)]; }
 
   /* Header links (student area) */
-  .top-link { @apply flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-ash-300 no-underline hover:bg-sun hover:text-ash-950 hover:no-underline; }
+  .top-link { @apply flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-ash-700 no-underline hover:bg-ash-100 hover:text-ash-950 hover:no-underline; }
   .top-link svg { @apply size-[17px]; }
-  .top-link.active { @apply bg-neo/10 text-neo hover:bg-sun hover:text-ash-950; }
+  .top-link.active { @apply text-brand-ink; }
 
   /* Small calendar date box */
-  .date-chip { @apply w-12 shrink-0 self-start rounded-lg bg-ash-900 py-1 text-center text-white; }
+  .date-chip { @apply w-12 shrink-0 self-start rounded-lg border border-brand-100 bg-brand-soft py-1 text-center text-brand-950; }
 
   /* Tables */
   .table { @apply w-full border-collapse text-sm; }
   .table th { @apply whitespace-nowrap border-b border-ash-200 bg-ash-50 px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-ash-500; }
   .table td { @apply border-b border-ash-200 px-4 py-3 align-middle; }
   .table tr:last-child td { @apply border-b-0; }
-  .table tbody tr:hover { @apply bg-sun-soft; }
+  .table tbody tr:hover { @apply bg-brand-soft/60; }
 
   /* Notices */
   .notice { @apply rounded-lg px-3.5 py-3 text-sm; }
-  .notice-info  { @apply border-l-4 border-neo bg-neo-soft text-ash-700; }
+  .notice-info  { @apply border-l-4 border-brand bg-brand-soft text-ash-800; }
   .notice-warn  { @apply border-l-4 border-sun bg-sun-soft text-ash-800; }
   .notice-error { @apply border-l-4 border-red-500 bg-red-50 text-red-800; }
 
   /* Modal (<dialog>) */
   .modal { @apply m-auto w-[min(640px,94vw)] rounded-2xl border-0 p-0 shadow-2xl backdrop:bg-ash-950/55; }
+
+  /* Event cards (student pages) */
+  .event-card { @apply relative flex flex-col overflow-hidden rounded-2xl border border-ash-200 bg-white transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_12px_30px_rgba(17,24,39,.10)]; }
+  .event-card .cover { @apply relative aspect-[2/1] overflow-hidden; }
+  .event-when { @apply text-sm font-bold text-brand-ink; }
+  .reason-tag { @apply inline-flex items-center gap-1 rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold text-ash-950; }
+  .cat-pill { @apply inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-brand-950 backdrop-blur; }
+
+  /* Horizontal scrolling row (suggestions) */
+  .scroll-row { @apply -mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-3; scrollbar-width: thin; }
+  .scroll-row > * { @apply w-[280px] shrink-0 snap-start sm:w-[300px]; }
 
   /* Empty state */
   .empty { @apply px-5 py-10 text-center text-ash-500; }
@@ -154,23 +192,23 @@
 @layer components {
   .dd { @apply relative min-w-0; }
   .dd-native { display: none !important; }
-  .dd-btn { @apply flex min-h-[44px] cursor-pointer items-center justify-between gap-2.5 text-left hover:border-sun; }
+  .dd-btn { @apply flex min-h-[44px] cursor-pointer items-center justify-between gap-2.5 text-left hover:border-brand-200; }
   .dd-btn:disabled { @apply cursor-not-allowed hover:border-ash-200; }
   .dd-value { @apply min-w-0 truncate; }
   .dd-value .sub { @apply ml-1.5 text-sm font-normal text-ash-500; }
   .dd-value.placeholder { @apply text-ash-400; }
   .dd-chevron { @apply size-4 text-ash-500 transition; }
-  .dd.open .dd-btn { @apply border-neo-ink ring-3 ring-neo/30; }
+  .dd.open .dd-btn { @apply border-brand ring-3 ring-brand/20; }
   .dd.open .dd-chevron { @apply rotate-180; }
   .dd-menu { @apply absolute inset-x-0 top-[calc(100%+6px)] z-50 m-0 hidden max-h-[300px] list-none overflow-y-auto rounded-xl border border-ash-200 bg-white p-1.5 shadow-xl; }
   .dd.open .dd-menu { @apply block; }
   .dd-option { @apply flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm; }
   .dd-option .txt { @apply min-w-0 flex-1; }
   .dd-option .txt .sub { @apply block text-xs text-ash-500; }
-  .dd-option .tick { @apply invisible size-4 text-neo-ink; }
-  .dd-option.selected { @apply bg-neo-soft font-semibold; }
+  .dd-option .tick { @apply invisible size-4 text-brand-ink; }
+  .dd-option.selected { @apply bg-brand-soft font-semibold; }
   .dd-option.selected .tick { @apply visible; }
-  .dd-option:hover, .dd-option.active { @apply bg-sun-soft; }
+  .dd-option:hover, .dd-option.active { @apply bg-ash-100; }
   .dd-group { @apply px-2.5 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-ash-400 first:pt-1.5; }
 }
 

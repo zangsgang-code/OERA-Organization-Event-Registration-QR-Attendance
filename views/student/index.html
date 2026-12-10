@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OERA · Student Portal</title>
+  <title>OERA · Find school events</title>
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/css/app.css" />
 </head>
@@ -12,66 +12,120 @@
 <body data-page="home" class="flex min-h-screen flex-col">
   <header id="student-header"></header>
 
-  <main class="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 pt-7">
+  <main class="mx-auto w-full max-w-7xl flex-1 px-5 pb-16 pt-6">
 
-    <!-- Hero -->
-    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-ash-900 to-ash-800 px-6 py-9 text-white sm:px-10">
-      <div class="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-neo/20 blur-3xl"></div>
-      <div class="text-xs font-bold uppercase tracking-[.14em] text-neo">Organization Event Registration &amp; Attendance</div>
-      <h1 class="mt-3 max-w-2xl text-3xl font-bold sm:text-4xl">Register online. <span class="text-neo">Scan in</span> at the door. No more paper sheets.</h1>
-      <p class="mt-3 max-w-xl text-ash-300">Find events from your school organizations, register with one click, and get a personal QR ticket for check-in.</p>
+    <!-- Hero: big banner + the featured event -->
+    <section class="relative overflow-hidden rounded-3xl bg-brand-950 text-white">
+      <div class="pointer-events-none absolute -left-24 -top-32 size-96 rounded-full bg-brand/40 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 right-1/3 size-72 rounded-full bg-sun/25 blur-3xl"></div>
+      <svg class="pointer-events-none absolute right-0 top-0 h-full w-1/2 opacity-[.12] max-lg:hidden" viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true">
+        <defs><pattern id="hero-dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#fff"/></pattern></defs>
+        <rect width="200" height="200" fill="url(#hero-dots)"/>
+      </svg>
 
-      <form id="hero-search" class="mt-6 flex max-w-xl gap-2.5">
-        <div class="relative flex-1">
-          <span data-icon="search" class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ash-400"></span>
-          <input id="search" type="search" class="input h-12 border-0 pl-9" placeholder="Search events, organizations or venues…" />
+      <div class="relative grid grid-cols-1 items-center gap-8 px-6 py-10 sm:px-10 lg:grid-cols-[1.15fr_1fr] lg:py-14">
+        <div>
+          <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[.14em] text-sun">
+            <span class="size-1.5 rounded-full bg-sun"></span> Your campus, one ticket away
+          </span>
+          <h1 class="mt-4 max-w-xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
+            Find events. <span class="text-sun">Register</span> in one click. Scan in at the door.
+          </h1>
+          <p class="mt-4 max-w-lg text-[17px] text-brand-100">Talks, workshops, summits and socials from your school organizations — with a personal QR ticket instead of a paper sign-in sheet.</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a class="btn btn-accent btn-lg" href="#events">Browse events <span data-icon="arrowRight"></span></a>
+            <a class="btn btn-outline-light btn-lg" href="#how">How it works</a>
+          </div>
+          <div id="hero-stats" class="mt-8 flex flex-wrap gap-x-10 gap-y-4"></div>
         </div>
-        <button class="btn btn-primary btn-lg" type="submit">Search</button>
-      </form>
-
-      <div id="hero-stats" class="mt-7 flex flex-wrap gap-8"></div>
+        <!-- Featured event (filled by JS) -->
+        <div id="featured" class="max-lg:hidden"></div>
+      </div>
     </section>
 
     <!-- Logged-in student: next ticket -->
-    <section id="next-ticket" class="mt-5 hidden"></section>
+    <section id="next-ticket" class="mt-6 hidden"></section>
 
-    <!-- Events -->
-    <div class="mb-4 mt-9 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h2 class="text-xl">Upcoming events</h2>
-        <p class="text-sm text-ash-500">Approved by advisers and open for registration</p>
-      </div>
-      <div id="when-chips" class="flex flex-wrap gap-2">
-        <button class="chip active" data-when="all">All</button>
-        <button class="chip" data-when="today">Today</button>
-        <button class="chip" data-when="week">This week</button>
-        <button class="chip" data-when="later">Later</button>
-      </div>
-    </div>
-    <div id="org-chips" class="mb-5 flex flex-wrap gap-2"></div>
-    <!-- Logged-in students: show only events their course can join -->
-    <div id="course-filter" class="-mt-2 mb-5 hidden"></div>
+    <!-- Browse by category -->
+    <section class="mt-10">
+      <h2 class="text-xl">Browse by category</h2>
+      <div id="categories" class="-mx-5 mt-4 flex gap-3 overflow-x-auto px-5 pb-2 sm:gap-5" role="group" aria-label="Categories"></div>
+    </section>
 
-    <section id="event-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></section>
+    <!-- Suggestions -->
+    <section id="suggest-box" class="mt-10 hidden">
+      <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="flex items-center gap-2 text-xl"><span class="grid size-7 place-items-center rounded-lg bg-sun text-ash-950"><span data-icon="star" class="size-4"></span></span><span id="suggest-title">Suggested for you</span></h2>
+          <p id="suggest-sub" class="mt-1 text-sm text-ash-500"></p>
+        </div>
+      </div>
+      <div id="suggestions" class="scroll-row"></div>
+    </section>
+
+    <!-- All events -->
+    <section id="events" class="mt-10 scroll-mt-28">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl">Events at your school</h2>
+          <p class="mt-1 text-sm text-ash-500">Approved by advisers and open for registration</p>
+        </div>
+        <div class="w-full sm:w-72">
+          <label class="sr-only" for="org-filter">Organization</label>
+          <select id="org-filter" class="input"><option value="all">All organizations</option></select>
+        </div>
+      </div>
+
+      <div id="when-tabs" class="line-tabs mt-5" role="tablist">
+        <button class="active" data-when="all" role="tab">All</button>
+        <button data-when="foryou" role="tab" class="hidden" id="foryou-tab">For you</button>
+        <button data-when="today" role="tab">Today</button>
+        <button data-when="week" role="tab">This week</button>
+        <button data-when="month" role="tab">This month</button>
+        <button data-when="later" role="tab">Later</button>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p id="result-line" class="text-sm text-ash-500" role="status"></p>
+        <!-- Logged-in students: show only events their course can join -->
+        <div id="course-filter" class="hidden"></div>
+      </div>
+
+      <div id="event-grid" class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+    </section>
 
     <!-- How it works -->
-    <h2 class="mb-4 mt-12 text-xl">How it works</h2>
-    <section class="grid grid-cols-1 gap-5 md:grid-cols-3">
-      <div class="card p-6">
-        <div class="mb-3 grid grid-cols-1 size-9 place-items-center rounded-lg bg-ash-900 font-extrabold text-neo">1</div>
-        <h3 class="font-semibold">Create your account</h3>
-        <p class="mt-1 text-sm text-ash-500">Sign up once with your Student ID and email.</p>
+    <section id="how" class="mt-16 scroll-mt-28">
+      <h2 class="text-2xl">How it works</h2>
+      <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div class="rounded-2xl border border-ash-200 p-6">
+          <div class="grid size-11 place-items-center rounded-xl bg-brand-soft text-brand-ink"><span data-icon="user"></span></div>
+          <div class="mt-4 text-xs font-extrabold uppercase tracking-widest text-ash-400">Step 1</div>
+          <h3 class="mt-1 text-lg font-bold">Create your account</h3>
+          <p class="mt-1 text-sm text-ash-500">Sign up once with your Student ID and email.</p>
+        </div>
+        <div class="rounded-2xl border border-ash-200 p-6">
+          <div class="grid size-11 place-items-center rounded-xl bg-sun-soft text-yellow-800"><span data-icon="ticket"></span></div>
+          <div class="mt-4 text-xs font-extrabold uppercase tracking-widest text-ash-400">Step 2</div>
+          <h3 class="mt-1 text-lg font-bold">Register &amp; get your QR</h3>
+          <p class="mt-1 text-sm text-ash-500">One click per event. Your ticket is e-mailed to you and saved in My Tickets.</p>
+        </div>
+        <div class="rounded-2xl border border-ash-200 p-6">
+          <div class="grid size-11 place-items-center rounded-xl bg-brand-soft text-brand-ink"><span data-icon="scan"></span></div>
+          <div class="mt-4 text-xs font-extrabold uppercase tracking-widest text-ash-400">Step 3</div>
+          <h3 class="mt-1 text-lg font-bold">Scan in at the door</h3>
+          <p class="mt-1 text-sm text-ash-500">Each QR works once, so nobody can sign in for you.</p>
+        </div>
       </div>
-      <div class="card p-6">
-        <div class="mb-3 grid grid-cols-1 size-9 place-items-center rounded-lg bg-ash-900 font-extrabold text-neo">2</div>
-        <h3 class="font-semibold">Register &amp; get your QR</h3>
-        <p class="mt-1 text-sm text-ash-500">One click per event. Your QR ticket is saved in My Tickets.</p>
+    </section>
+
+    <!-- For organizers -->
+    <section class="mt-12 flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-sun px-6 py-8 sm:px-10">
+      <div>
+        <h2 class="text-2xl font-extrabold text-ash-950">Running an organization?</h2>
+        <p class="mt-1 max-w-xl text-ash-800">Create events, get them approved by your adviser, and scan tickets at the door — attendance reports are ready the moment the event ends.</p>
       </div>
-      <div class="card p-6">
-        <div class="mb-3 grid grid-cols-1 size-9 place-items-center rounded-lg bg-ash-900 font-extrabold text-neo">3</div>
-        <h3 class="font-semibold">Scan in at the door</h3>
-        <p class="mt-1 text-sm text-ash-500">Each QR works once, so nobody can sign in for you.</p>
-      </div>
+      <a class="btn btn-dark btn-lg" href="/organizer">Organizer sign in <span data-icon="arrowRight"></span></a>
     </section>
   </main>
 

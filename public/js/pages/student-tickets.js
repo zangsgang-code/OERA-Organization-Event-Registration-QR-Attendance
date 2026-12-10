@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="flex flex-wrap items-center gap-4 border-b border-ash-200 px-5 py-4 last:border-b-0 hover:bg-sun-soft/50 ${past ? "opacity-80" : ""}">
           <img src="${Ticket.qrUrl(t.id, 160)}" alt="" class="size-16 rounded-lg border border-ash-200 bg-white p-1 ${past ? "opacity-50 grayscale" : ""}" />
           <div class="min-w-0 flex-1">
-            <div class="text-xs font-semibold text-neo-ink">${esc(e.organization.name)}</div>
+            <div class="text-xs font-semibold text-brand-ink">${esc(e.organization.name)}</div>
             <div class="font-semibold">${esc(e.title)}</div>
             <div class="text-sm text-ash-500">${UI.date(e.date)} · ${UI.time(e.startTime)} · ${esc(e.venue)}</div>
             <div class="mt-1.5 flex flex-wrap items-center gap-2">${badge}<span class="font-mono text-xs text-ash-500">${esc(t.code)}</span></div>

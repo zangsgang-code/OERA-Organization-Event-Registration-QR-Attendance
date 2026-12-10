@@ -37,9 +37,9 @@ export function createEvent(req, res) {
   checkNotPast(v.date, isoDate(0));
 
   const id = db.prepare(`
-    INSERT INTO events (organization_id, title, description, venue, date, start_time, end_time, capacity, allowed_courses, status, created_by)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`)
-    .run(req.user.organization.id, v.title, v.description, v.venue, v.date, v.startTime, v.endTime, v.capacity, v.allowedCourses, req.user.id)
+    INSERT INTO events (organization_id, title, description, venue, date, start_time, end_time, capacity, allowed_courses, category, status, created_by)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`)
+    .run(req.user.organization.id, v.title, v.description, v.venue, v.date, v.startTime, v.endTime, v.capacity, v.allowedCourses, v.category, req.user.id)
     .lastInsertRowid;
   const created = getEvent(db, id);
   req.app.locals.notify.emit("needsReview", { advisers: advisersOf(db, req.user.organization.id), event: created });
@@ -57,10 +57,10 @@ export function updateEvent(req, res) {
 
   db.prepare(`
     UPDATE events SET title = ?, description = ?, venue = ?, date = ?, start_time = ?, end_time = ?, capacity = ?,
-                      allowed_courses = ?, status = ?, review_note = CASE WHEN ? = 'pending' THEN NULL ELSE review_note END,
+                      allowed_courses = ?, category = ?, status = ?, review_note = CASE WHEN ? = 'pending' THEN NULL ELSE review_note END,
                       updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
     WHERE id = ?`)
-    .run(v.title, v.description, v.venue, v.date, v.startTime, v.endTime, v.capacity, v.allowedCourses, status, status, event.id);
+    .run(v.title, v.description, v.venue, v.date, v.startTime, v.endTime, v.capacity, v.allowedCourses, v.category, status, status, event.id);
   const updated = getEvent(db, event.id);
 
   const { notify } = req.app.locals;

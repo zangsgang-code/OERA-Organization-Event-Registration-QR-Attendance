@@ -33,6 +33,11 @@ describe("validateEventInput()", () => {
     assert.ok(fieldsOf(() => validateEventInput({ ...good, audience: "courses", courses: ["BSXYZ"] })).courses);
     assert.ok(fieldsOf(() => validateEventInput({ ...good, audience: "courses", courses: [] })).courses);
   });
+  test("category: defaults to Academic, accepts the list, refuses anything else", () => {
+    assert.equal(validateEventInput(good).category, "academic");
+    assert.equal(validateEventInput({ ...good, category: "sports" }).category, "sports");
+    assert.equal(fieldsOf(() => validateEventInput({ ...good, category: "parties" })).category, "Please choose a category.");
+  });
   test("boundary: capacity 1 and 10,000 are fine, 0 and 10,001 are not; end must be AFTER start", () => {
     assert.equal(validateEventInput({ ...good, capacity: 1 }).capacity, 1);
     assert.equal(validateEventInput({ ...good, capacity: 10000 }).capacity, 10000);

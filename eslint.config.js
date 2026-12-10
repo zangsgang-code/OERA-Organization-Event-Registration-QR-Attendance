@@ -16,7 +16,7 @@ export default [
     files: ["public/js/**/*.js"],
     languageOptions: {
       sourceType: "script",
-      globals: { ...globals.browser, Html5Qrcode: "readonly", api: "writable", UI: "writable", Icon: "writable", App: "writable", Dropdown: "writable", Ticket: "writable", Courses: "readonly" },
+      globals: { ...globals.browser, Html5Qrcode: "readonly", api: "writable", UI: "writable", Icon: "writable", App: "writable", Dropdown: "writable", Ticket: "writable", Courses: "readonly", Categories: "readonly" },
     },
     rules: { "no-unused-vars": "off", "no-redeclare": "off" },
   },

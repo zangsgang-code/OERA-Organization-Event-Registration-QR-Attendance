@@ -73,7 +73,7 @@ export async function signupStudent(req, res) {
 
 /*
   POST /api/auth/signup/staff — officer / adviser sign-up.
-  - Joining an EXISTING organization needs that organization's invite code
+  - Joining an EXISTING organization needs that organization's invitation code
     (advisers get the codes on their Dashboard). Without it, anybody could
     make themselves an adviser of any club.
   - Creating a NEW organization is only for advisers, and when the server has
@@ -107,12 +107,12 @@ export async function signupStaff(req, res) {
   const existing = db.prepare("SELECT id FROM organizations WHERE name = ?").get(v.organization);
   if (existing) {
     if (!v.inviteCode) {
-      throw new HttpError(403, "This organization already exists. Ask its adviser for the invite code.",
-        { inviteCode: "Enter the invite code from your adviser." });
+      throw new HttpError(403, "This organization already exists. Ask its adviser for the invitation code.",
+        { inviteCode: "Enter the invitation code from your adviser." });
     }
     if (!checkInviteCode(inviteSecret, existing.id, v.role, v.inviteCode)) {
-      throw new HttpError(403, "That invite code is not valid for this organization and role.",
-        { inviteCode: "Invite code is not valid for this role." });
+      throw new HttpError(403, "That invitation code is not valid for this organization and role.",
+        { inviteCode: "Invitation code is not valid for this role." });
     }
   } else {
     if (v.role !== "adviser") {

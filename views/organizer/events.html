@@ -55,6 +55,13 @@
             <input class="input" id="title" name="title" placeholder="e.g. Intro to Web Development Workshop" />
             <span class="field-error"></span>
           </div>
+          <div class="field sm:col-span-2">
+            <label class="label" for="category">Category</label>
+            <!-- options come from src/utils/categories.js (via /js/courses.js) -->
+            <select class="input" id="category" name="category" data-categories></select>
+            <span class="hint">Students can browse events by category, and it picks the event's cover picture.</span>
+            <span class="field-error"></span>
+          </div>
           <div class="field">
             <label class="label" for="date">Date</label>
             <input class="input" id="date" name="date" type="date" />
@@ -85,12 +92,12 @@
           <div class="field sm:col-span-2" id="audience-field">
             <span class="label">Who can register?</span>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label class="card flex cursor-pointer items-start gap-3 p-4 hover:border-sun has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-white">
-                <input type="radio" name="audience" value="all" class="mt-0.5 size-4 accent-neo" checked />
+              <label class="card flex cursor-pointer items-start gap-3 p-4 hover:border-brand-200 has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:checked]:ring-2 has-[:checked]:ring-brand/30">
+                <input type="radio" name="audience" value="all" class="mt-0.5 size-4 accent-brand" checked />
                 <span><b class="block">Open to all courses</b><span class="text-xs opacity-75">Every student can register</span></span>
               </label>
-              <label class="card flex cursor-pointer items-start gap-3 p-4 hover:border-sun has-[:checked]:border-ash-900 has-[:checked]:bg-ash-900 has-[:checked]:text-white">
-                <input type="radio" name="audience" value="courses" class="mt-0.5 size-4 accent-neo" />
+              <label class="card flex cursor-pointer items-start gap-3 p-4 hover:border-brand-200 has-[:checked]:border-brand has-[:checked]:bg-brand-soft has-[:checked]:ring-2 has-[:checked]:ring-brand/30">
+                <input type="radio" name="audience" value="courses" class="mt-0.5 size-4 accent-brand" />
                 <span><b class="block">Specific courses only</b><span class="text-xs opacity-75">Others can see it, but can't register</span></span>
               </label>
             </div>

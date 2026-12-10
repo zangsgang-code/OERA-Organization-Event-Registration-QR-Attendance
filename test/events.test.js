@@ -135,3 +135,25 @@ describe("Editing and deleting", () => {
     assert.equal(eventByTitle(db, "Hackathon Orientation"), undefined);
   });
 });
+
+describe("Event categories", () => {
+  test("an officer picks a category; it comes back on the event and can be changed", async () => {
+    const { app } = await makeApp();
+    const officer = await loginAs(app, "officer@oera.edu");
+    const created = await officer.post("/api/org/events", eventBody({ title: "Intramurals Opening", category: "sports" }));
+    assert.equal(created.status, 201);
+    assert.equal(created.body.event.category, "sports");
+    const edited = await officer.put(`/api/org/events/${created.body.event.id}`, eventBody({ title: "Intramurals Opening", category: "social" }));
+    assert.equal(edited.body.event.category, "social");
+    const bad = await officer.post("/api/org/events", eventBody({ category: "nope" }));
+    assert.equal(bad.status, 400);
+    assert.ok(bad.body.fields.category);
+  });
+
+  test("the browser gets the category list in /js/courses.js", async () => {
+    const { app } = await makeApp();
+    const res = await request(app).get("/js/courses.js");
+    assert.match(res.text, /window\.Categories = \[\{"id":"academic"/);
+  });
+});
+

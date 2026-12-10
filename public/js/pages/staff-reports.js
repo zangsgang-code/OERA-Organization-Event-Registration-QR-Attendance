@@ -53,11 +53,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       UI.statCard("chart", "Attendance rate", s.rate + "%", "present ÷ registered", "yellow");
 
     // Donut chart made with a CSS conic-gradient
-    $("#donut").style.background = `conic-gradient(var(--color-neo) ${s.rate}%, var(--color-ash-200) 0)`;
+    $("#donut").style.background = `conic-gradient(var(--color-brand) ${s.rate}%, var(--color-ash-200) 0)`;
     $("#donut-label").textContent = s.rate + "%";
     const manual = attendees.filter((a) => a.checkInMethod === "manual").length;
     $("#legend").innerHTML = `
-      <div class="flex items-center gap-2"><span class="size-2.5 rounded-sm bg-neo"></span>Present<b class="ml-auto">${s.present}</b></div>
+      <div class="flex items-center gap-2"><span class="size-2.5 rounded-sm bg-brand"></span>Present<b class="ml-auto">${s.present}</b></div>
       <div class="flex items-center gap-2"><span class="size-2.5 rounded-sm bg-ash-200"></span>${absentWord}<b class="ml-auto">${s.absent}</b></div>
       <div class="pt-1 text-xs text-ash-500">${s.present - manual} by QR scan · ${manual} manual</div>`;
 

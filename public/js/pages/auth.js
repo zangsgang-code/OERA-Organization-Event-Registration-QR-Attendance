@@ -90,8 +90,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       const exists = organizations.some((o) => o.name.toLowerCase() === orgInput.value.trim().toLowerCase());
       const role = $("[name=role]:checked")?.value;
       if (exists) {
-        label.textContent = "Invite code";
-        hint.textContent = `Required to join this organization as ${role === "adviser" ? "an adviser" : "an officer"}. Ask your adviser — the code is on their Dashboard.`;
+        label.textContent = "Invitation code";
+        hint.textContent = `Required to join this organization as ${role === "adviser" ? "an adviser" : "an officer"}. Ask your adviser — the invitation code is on their Dashboard.`;
       } else {
         label.textContent = "Registration key";
         hint.textContent = role === "adviser"

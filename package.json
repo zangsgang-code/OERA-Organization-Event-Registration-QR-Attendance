@@ -14,12 +14,14 @@
     "seed": "node src/db/seed.js",
     "test": "node --test",
     "test:slop": "node --test ai-slop/compare.slop.js",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "email:test": "node scripts/send-test-email.js"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
     "cookie-session": "^2.1.1",

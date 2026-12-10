@@ -65,6 +65,19 @@ const MORE_ORGS = [
     ["Mobile Legends Scrimmage", "Student Lounge", -1, "17:00", "21:00", 32, 19, 17]],
 ];
 
+// The category of each sample event (see src/utils/categories.js)
+const CATEGORY_OF = {
+  "Intro to Web Development Workshop": "tech", "CSS General Assembly": "academic", "Hackathon Orientation": "tech",
+  "Leadership Summit 2026": "leadership", "Robotics Build Day": "tech", "Networking Fundamentals Lab": "tech",
+  "Cybersecurity Awareness Talk": "tech", "Esports Night": "social",
+  "Digital Poster Design Clinic": "arts", "Bridge-Building Challenge": "academic", "Tax Season Mock Audit": "career",
+  "Basic Life Support Refresher": "health", "Lesson Planning Workshop": "academic", "Mental Health Awareness Forum": "health",
+  "Table Setting & Service Demo": "career", "Forensic Science Talk": "academic", "Problem-Solving Marathon": "academic",
+  "Parliamentary Debate Night": "leadership", "Advent Recollection": "faith", "Open Dance Workshop": "arts",
+  "Christmas Concert Rehearsal": "social", "Coastal Clean-Up Drive": "community", "Blood Donation Orientation": "community",
+  "Photo Walk: Campus Landmarks": "arts", "Mobile Legends Scrimmage": "sports",
+};
+
 const MORE_STUDENTS = [
   ["Aaron Villamor", "BSCE"], ["Bea Fajardo", "BSN"], ["Christian Lagman", "BSA"], ["Danica Pineda", "BSEd"],
   ["Elijah Morales", "BSME"], ["Frances Ocampo", "BSPsych"], ["Gio Manalastas", "BSHM"], ["Hazel Ignacio", "BSCrim"],
@@ -86,9 +99,10 @@ export function seed(db) {
     VALUES (@role, @full_name, @email, @password_hash, @organization_id, @position, @student_no, @course, @course_other, @year_level)`);
   const insertEvent = db.prepare(`
     INSERT INTO events (organization_id, title, description, venue, date, start_time, end_time, capacity,
-                        allowed_courses, status, review_note, reviewed_by, reviewed_at, created_by)
+                        allowed_courses, category, status, review_note, reviewed_by, reviewed_at, created_by)
     VALUES (@organization_id, @title, @description, @venue, @date, @start_time, @end_time, @capacity,
-            @allowed_courses, @status, @review_note, @reviewed_by, @reviewed_at, @created_by)`);
+            @allowed_courses, @category, @status, @review_note, @reviewed_by, @reviewed_at, @created_by)`);
+  const addEvent = (e) => insertEvent.run({ category: CATEGORY_OF[e.title] || "academic", ...e }).lastInsertRowid;
   const insertReg = db.prepare(`
     INSERT INTO registrations (event_id, user_id, code, registered_at, checked_in_at, check_in_method, checked_in_by)
     VALUES (?, ?, ?, ?, ?, ?, ?)`);
@@ -156,10 +170,10 @@ export function seed(db) {
 
     /* ---------- events of the main organizations ---------- */
     // Events are "approved" by default in the demo (reviewed by the given adviser)
-    const ev = (o) => insertEvent.run({
+    const ev = (o) => addEvent({
       description: "", allowed_courses: null, status: "approved", review_note: null,
       reviewed_by: adviser, reviewed_at: reviewedAt, ...o,
-    }).lastInsertRowid;
+    });
 
     const mainEvents = [
       // [eventId, first student, registered, attended, checked in by]
@@ -204,7 +218,7 @@ export function seed(db) {
       const adv = staff("adviser", adviserName, emailOf(adviserName, "@oera.edu"), orgId, "Faculty Adviser");
       const off = staff("officer", officerName, emailOf(officerName, "@oera.edu"), orgId, position);
       const [title, venue, days, start, end, capacity, registered, attended, status = "approved"] = e;
-      const eventId = insertEvent.run({
+      const eventId = addEvent({
         organization_id: orgId, title, venue, capacity, status,
         description: `${title} — organized by the ${orgName}.`,
         date: isoDate(days), start_time: start, end_time: end, allowed_courses: null,
@@ -212,7 +226,7 @@ export function seed(db) {
         reviewed_by: status === "pending" ? null : adv,
         reviewed_at: status === "pending" ? null : reviewedAt,
         created_by: off,
-      }).lastInsertRowid;
+      });
       if (status === "approved") {
         const ids = [...newer20.slice(i % 20), ...newer20.slice(0, i % 20)];
         register(eventId, ids, registered, attended, off);

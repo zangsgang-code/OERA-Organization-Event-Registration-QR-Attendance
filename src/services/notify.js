@@ -9,6 +9,8 @@
    ========================================================================== */
 
 import { EventEmitter } from "node:events";
+import { registrationEmail } from "./emailTemplates.js";
+import { localQr } from "./qrService.js";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const prettyDate = (iso) => { const [y, m, d] = iso.split("-"); return `${MONTHS[Number(m) - 1]} ${Number(d)}, ${y}`; };
@@ -51,13 +53,18 @@ export function createNotifier(mailer) {
           `If you did not ask for this, you can ignore this e-mail — your password stays the same.`,
   }));
 
-  notify.on("registered", ({ user, event, base }) => notify.send({
-    to: user.email,
-    subject: `You're registered: ${event.title}`,
-    text: `Hi ${user.fullName},\n\nYou are registered for "${event.title}" (${event.organization.name}).\n` +
-          `When: ${when(event)}\nWhere: ${event.venue}\n\n` +
-          `Show your QR ticket at the door: ${base ? `${base}/my-tickets` : "open My Tickets in OERA"}`,
-  }));
+  // The student's confirmation: HTML + text, with the QR ticket as a PNG
+  notify.on("registered", ({ user, event, ticket, base }) => {
+    const inlineQr = mailer.inlineImages !== false;
+    const mail = registrationEmail({ user, event, ticket, link: base ? `${base}/my-tickets` : null, inlineQr });
+    return localQr(ticket.code, 400)
+      .then((png) => notify.send({
+        to: user.email,
+        ...mail,
+        attachments: [{ filename: `ticket-${ticket.code}.png`, content: png, ...(inlineQr ? { cid: "ticket-qr" } : {}) }],
+      }))
+      .catch((err) => console.error("Could not build the ticket e-mail:", err.message));
+  });
 
   notify.on("reviewed", ({ creator, event, approved }) => {
     if (!creator) return;

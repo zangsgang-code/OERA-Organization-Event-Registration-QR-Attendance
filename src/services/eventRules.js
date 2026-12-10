@@ -7,6 +7,7 @@
 import { HttpError } from "../utils/httpError.js";
 import { isDate, isTime, text } from "../utils/validators.js";
 import { COURSES } from "../utils/courses.js";
+import { CATEGORY_IDS, DEFAULT_CATEGORY } from "../utils/categories.js";
 
 export const MAX_CAPACITY = 10000;
 
@@ -14,6 +15,7 @@ export const MAX_CAPACITY = 10000;
  * Reads and checks the create/edit event form.
  * Returns clean values, or throws HttpError(400) listing every wrong field.
  *   audience: "all" (default) or "courses" + courses: ["BSIT", ...]
+ *   category: one of utils/categories.js (default "academic")
  */
 export function validateEventInput(body) {
   const b = body || {};
@@ -25,6 +27,7 @@ export function validateEventInput(body) {
     startTime: b.startTime,
     endTime: b.endTime,
     capacity: Number(b.capacity),
+    category: b.category === undefined || b.category === "" ? DEFAULT_CATEGORY : text(b.category, 20),
     audience: b.audience === "courses" ? "courses" : "all",
     courses: Array.isArray(b.courses) ? [...new Set(b.courses.map((c) => text(c, 20)))] : [],
   };
@@ -40,6 +43,7 @@ export function validateEventInput(body) {
   if (!Number.isInteger(v.capacity) || v.capacity < 1 || v.capacity > MAX_CAPACITY) {
     fields.capacity = "Capacity must be a whole number from 1 to 10,000.";
   }
+  if (!CATEGORY_IDS.includes(v.category)) fields.category = "Please choose a category.";
   if (v.audience === "courses") {
     if (!v.courses.length) fields.courses = "Pick at least one course, or choose \"Open to all courses\".";
     else if (v.courses.some((c) => !COURSES.includes(c))) fields.courses = "Unknown course selected.";

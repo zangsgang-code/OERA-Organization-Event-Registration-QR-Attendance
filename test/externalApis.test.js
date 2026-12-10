@@ -143,7 +143,17 @@ describe("Brevo e-mail API (mailer) and the notifier", () => {
     assert.equal(url, "https://api.brevo.com/v3/smtp/email");
     assert.equal(options.headers["api-key"], "test-key");
     assert.deepEqual(JSON.parse(options.body).to, [{ email: "ana@school.edu" }]);
+    assert.equal(mailer.inlineImages, false); // Brevo: the QR is attached, not shown inline
     assert.deepEqual(parseAddress("OERA <no-reply@school.edu>"), { name: "OERA", email: "no-reply@school.edu" });
+  });
+
+  test("HTML and the QR attachment are sent to Brevo as htmlContent + base64", async () => {
+    const f = fakeInternet(() => json({ messageId: "abc" }, 201));
+    const mailer = createMailer({ BREVO_API_KEY: "k" });
+    await mailer.send({ to: "a@b.co", subject: "s", text: "t", html: "<b>hi</b>", attachments: [{ filename: "ticket.png", content: PNG }] });
+    const body = JSON.parse(f.mock.calls[0].arguments[1].body);
+    assert.equal(body.htmlContent, "<b>hi</b>");
+    assert.deepEqual(body.attachment, [{ name: "ticket.png", content: PNG.toString("base64") }]);
   });
 
   test("the mailer rejects on an error; the notifier catches it (.then/.catch/.finally)", async () => {

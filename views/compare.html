@@ -10,15 +10,15 @@
 
 <!-- PUBLIC · Compare page (ELEC3 requirement §8): the one-prompt AI version vs. the engineered OERA -->
 <body class="min-h-screen bg-ash-50">
-  <header class="bg-ash-900 text-white">
+  <header class="bg-brand-950 text-white">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
       <a href="/" class="flex items-center gap-2.5 text-white no-underline">
         <img src="/img/favicon.svg" alt="" class="size-9" />
         <span class="text-lg font-bold">OERA</span>
       </a>
       <nav class="flex gap-4 text-sm">
-        <a class="text-ash-200 hover:text-neo" href="/">Student portal</a>
-        <a class="text-ash-200 hover:text-neo" href="/architecture">Architecture</a>
+        <a class="text-ash-200 hover:text-sun" href="/">Student portal</a>
+        <a class="text-ash-200 hover:text-sun" href="/architecture">Architecture</a>
       </nav>
     </div>
   </header>
@@ -127,11 +127,11 @@
             <tr><td class="font-semibold">Readability</td><td>Repeated copy-pasted cards; magic values</td><td>Small named functions with comments; one list of courses in one place</td></tr>
             <tr><td class="font-semibold">Validation</td><td>None in the page; the function trusts any input</td><td>Every POST/PUT checked on the server; all wrong fields reported at once</td></tr>
             <tr><td class="font-semibold">Error handling</td><td><code>alert()</code> always says "success"; false with no reason</td><td><code>HttpError</code> + one error-handling middleware → <code>{ "error": … }</code>; friendly 503 when an external API is down</td></tr>
-            <tr><td class="font-semibold">Security</td><td>No login, no roles; anyone can "register"</td><td>Hashed passwords, roles, signed cookies, CSRF check, helmet, rate limits, invite codes</td></tr>
+            <tr><td class="font-semibold">Security</td><td>No login, no roles; anyone can "register"</td><td>Hashed passwords, roles, signed cookies, CSRF check, helmet, rate limits, invitation codes</td></tr>
             <tr><td class="font-semibold">Accessibility</td><td>Low-contrast white on light purple; emoji as icons; links to <code>#</code></td><td>Labels on every field, focus rings, keyboard dropdowns, status messages for screen readers</td></tr>
             <tr><td class="font-semibold">Responsiveness</td><td>Fixed 3-column grid and 60 px margins: 563 px wide on a 390 px phone</td><td>Phone-first layout; tested at 390 px with no sideways scrolling</td></tr>
             <tr><td class="font-semibold">Performance</td><td>Large gradients and blur filters on every block</td><td>Minified Tailwind CSS, cached QR images, database indexes</td></tr>
-            <tr><td class="font-semibold">Tests</td><td>None (6 of 12 of our tests fail)</td><td>190+ <code>node --test</code> tests incl. mocked external APIs (12 of 12 here)</td></tr>
+            <tr><td class="font-semibold">Tests</td><td>None (6 of 12 of our tests fail)</td><td>200+ <code>node --test</code> tests incl. mocked external APIs (12 of 12 here)</td></tr>
             <tr><td class="font-semibold">Documentation</td><td>None</td><td>README (16 sections), API table, architecture page, comments in every file</td></tr>
           </tbody>
         </table>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   controllers/organizationController.js — Dashboard + invite codes
+   controllers/organizationController.js — Dashboard + invitation codes
    Routes: src/routes/org.js  (base path /api/org, officers and advisers only)
    ========================================================================== */
 

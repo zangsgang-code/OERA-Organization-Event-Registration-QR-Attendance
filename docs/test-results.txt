@@ -7,1495 +7,1669 @@ TAP version 13
     # Subtest: 201 created, 200 read, 204 deleted, then 404
     ok 1 - 201 created, 200 read, 204 deleted, then 404
       ---
-      duration_ms: 113.182211
+      duration_ms: 76.686696
       type: 'test'
       ...
     # Subtest: 400 for broken JSON and for invalid input, always { error, fields }
     ok 2 - 400 for broken JSON and for invalid input, always { error, fields }
       ---
-      duration_ms: 25.203021
+      duration_ms: 17.558259
       type: 'test'
       ...
     # Subtest: 401 when not logged in, 403 for the wrong role, 409 for a duplicate
     ok 3 - 401 when not logged in, 403 for the wrong role, 409 for a duplicate
       ---
-      duration_ms: 21.191431
+      duration_ms: 16.286477
       type: 'test'
       ...
     # Subtest: unknown API path -> JSON 404
     ok 4 - unknown API path -> JSON 404
       ---
-      duration_ms: 10.979372
+      duration_ms: 7.880058
       type: 'test'
       ...
     1..4
 ok 1 - status codes and the error format
   ---
-  duration_ms: 171.786563
+  duration_ms: 119.208452
   type: 'suite'
   ...
 # Subtest: CSV export endpoint
     # Subtest: GET /api/org/events/:id/report.csv downloads the attendance sheet
     ok 1 - GET /api/org/events/:id/report.csv downloads the attendance sheet
       ---
-      duration_ms: 24.693675
+      duration_ms: 15.764643
       type: 'test'
       ...
     # Subtest: another organization's report is a 404
     ok 2 - another organization's report is a 404
       ---
-      duration_ms: 17.953561
+      duration_ms: 10.523459
       type: 'test'
       ...
     1..2
 ok 2 - CSV export endpoint
   ---
-  duration_ms: 43.015972
+  duration_ms: 26.487739
   type: 'suite'
   ...
 # Subtest: request logger middleware (fs.appendFile with a callback)
     # Subtest: writes one line per request to the log file
     ok 1 - writes one line per request to the log file
       ---
-      duration_ms: 23.297182
+      duration_ms: 17.884599
       type: 'test'
       ...
     1..1
 ok 3 - request logger middleware (fs.appendFile with a callback)
   ---
-  duration_ms: 23.677013
+  duration_ms: 18.034451
   type: 'suite'
   ...
 # Subtest: sample data (seed)
     # Subtest: at least 20 users per role and 20 rows in every main table
     ok 1 - at least 20 users per role and 20 rows in every main table
       ---
-      duration_ms: 9.284708
+      duration_ms: 5.423822
       type: 'test'
       ...
     # Subtest: passwords are stored hashed, never as plain text
     ok 2 - passwords are stored hashed, never as plain text
       ---
-      duration_ms: 9.424762
+      duration_ms: 5.669308
       type: 'test'
       ...
     # Subtest: a sample officer and adviser of another organization can log in
     ok 3 - a sample officer and adviser of another organization can log in
       ---
-      duration_ms: 33.42321
+      duration_ms: 22.643531
       type: 'test'
       ...
     1..3
 ok 4 - sample data (seed)
   ---
-  duration_ms: 52.471195
+  duration_ms: 33.905918
   type: 'suite'
   ...
 # Subtest: percent()
     # Subtest: positive: 13 of 18 is 72%
     ok 1 - positive: 13 of 18 is 72%
       ---
-      duration_ms: 0.795409
+      duration_ms: 0.450298
       type: 'test'
       ...
     # Subtest: negative: refuses negative numbers and part > whole
     ok 2 - negative: refuses negative numbers and part > whole
       ---
-      duration_ms: 0.526169
+      duration_ms: 0.342133
       type: 'test'
       ...
     # Subtest: boundary: 0 of 0 is null (nothing to divide), all present is 100
     ok 3 - boundary: 0 of 0 is null (nothing to divide), all present is 100
       ---
-      duration_ms: 0.163755
+      duration_ms: 0.071876
       type: 'test'
       ...
     1..3
 ok 5 - percent()
   ---
-  duration_ms: 3.631597
+  duration_ms: 2.182494
   type: 'suite'
   ...
 # Subtest: eventStats()
     # Subtest: positive: registered, present, absent, slots left and rate
     ok 1 - positive: registered, present, absent, slots left and rate
       ---
-      duration_ms: 0.989845
+      duration_ms: 0.530306
       type: 'test'
       ...
     # Subtest: negative: more present than registered, or a bad capacity, is an error
     ok 2 - negative: more present than registered, or a bad capacity, is an error
       ---
-      duration_ms: 0.222936
+      duration_ms: 0.176417
       type: 'test'
       ...
     # Subtest: boundary: a full event has 0 slots left; an empty one has rate 0
     ok 3 - boundary: a full event has 0 slots left; an empty one has rate 0
       ---
-      duration_ms: 0.106168
+      duration_ms: 0.073016
       type: 'test'
       ...
     1..3
 ok 6 - eventStats()
   ---
-  duration_ms: 1.518521
+  duration_ms: 0.893614
   type: 'suite'
   ...
 # Subtest: attendanceSummary()
     # Subtest: positive: counts attended, missed and upcoming
     ok 1 - positive: counts attended, missed and upcoming
       ---
-      duration_ms: 0.36507
+      duration_ms: 0.182447
       type: 'test'
       ...
     # Subtest: negative: tickets of events that have not ended are never no-shows
     ok 2 - negative: tickets of events that have not ended are never no-shows
       ---
-      duration_ms: 0.183238
+      duration_ms: 0.09337
       type: 'test'
       ...
     # Subtest: boundary: no tickets at all
     ok 3 - boundary: no tickets at all
       ---
-      duration_ms: 0.145287
+      duration_ms: 0.097496
       type: 'test'
       ...
     1..3
 ok 7 - attendanceSummary()
   ---
-  duration_ms: 1.025504
+  duration_ms: 0.587672
   type: 'suite'
   ...
 # Subtest: averageRate() and sumStats()
     # Subtest: positive: averages only events that ended
     ok 1 - positive: averages only events that ended
       ---
-      duration_ms: 0.33551
+      duration_ms: 0.211794
       type: 'test'
       ...
     # Subtest: negative: upcoming events don't pull the average down
     ok 2 - negative: upcoming events don't pull the average down
       ---
-      duration_ms: 0.095413
+      duration_ms: 0.051326
       type: 'test'
       ...
     # Subtest: boundary: an empty list
     ok 3 - boundary: an empty list
       ---
-      duration_ms: 0.063305
+      duration_ms: 0.038118
       type: 'test'
       ...
     1..3
 ok 8 - averageRate() and sumStats()
   ---
-  duration_ms: 0.594208
+  duration_ms: 0.362844
   type: 'suite'
   ...
 # Subtest: Student sign up
     # Subtest: creates the account and logs in
     ok 1 - creates the account and logs in
       ---
-      duration_ms: 75.880955
+      duration_ms: 63.658489
       type: 'test'
       ...
     # Subtest: returns field errors for bad input
     ok 2 - returns field errors for bad input
       ---
-      duration_ms: 12.469361
+      duration_ms: 9.710626
       type: 'test'
       ...
     # Subtest: rejects a duplicate email or Student ID
     ok 3 - rejects a duplicate email or Student ID
       ---
-      duration_ms: 18.333485
+      duration_ms: 14.792394
       type: 'test'
       ...
     1..3
 ok 9 - Student sign up
   ---
-  duration_ms: 107.676726
+  duration_ms: 88.813326
   type: 'suite'
   ...
 # Subtest: Officer / adviser sign up
     # Subtest: joins an existing organization with its invite code (case-insensitive name)
     ok 1 - joins an existing organization with its invite code (case-insensitive name)
       ---
-      duration_ms: 16.917969
+      duration_ms: 11.134012
       type: 'test'
       ...
     # Subtest: the invite code can be typed loosely (lower case, no dash)
     ok 2 - the invite code can be typed loosely (lower case, no dash)
       ---
-      duration_ms: 12.542896
+      duration_ms: 9.61628
       type: 'test'
       ...
     # Subtest: joining an existing organization WITHOUT a code is refused
     ok 3 - joining an existing organization WITHOUT a code is refused
       ---
-      duration_ms: 12.905321
+      duration_ms: 11.032654
       type: 'test'
       ...
     # Subtest: a wrong code, or the officer code used for an adviser account, is refused
     ok 4 - a wrong code, or the officer code used for an adviser account, is refused
       ---
-      duration_ms: 14.247803
+      duration_ms: 9.678442
       type: 'test'
       ...
     # Subtest: a code for another organization does not work
     ok 5 - a code for another organization does not work
       ---
-      duration_ms: 10.020046
+      duration_ms: 7.066035
       type: 'test'
       ...
     # Subtest: an adviser creates a new organization
     ok 6 - an adviser creates a new organization
       ---
-      duration_ms: 13.859886
+      duration_ms: 10.118637
       type: 'test'
       ...
     # Subtest: an officer cannot start a new organization
     ok 7 - an officer cannot start a new organization
       ---
-      duration_ms: 9.55795
+      duration_ms: 6.896361
       type: 'test'
       ...
     # Subtest: a new organization needs ORG_SIGNUP_KEY when the server sets one
     ok 8 - a new organization needs ORG_SIGNUP_KEY when the server sets one
       ---
-      duration_ms: 37.978588
+      duration_ms: 31.197004
       type: 'test'
       ...
     # Subtest: only allows officer or adviser roles
     ok 9 - only allows officer or adviser roles
       ---
-      duration_ms: 10.555592
+      duration_ms: 6.321215
       type: 'test'
       ...
     # Subtest: advisers can read their organization's invite codes; officers cannot
     ok 10 - advisers can read their organization's invite codes; officers cannot
       ---
-      duration_ms: 22.996631
+      duration_ms: 13.893728
       type: 'test'
       ...
     1..10
 ok 10 - Officer / adviser sign up
   ---
-  duration_ms: 162.309564
+  duration_ms: 117.560672
   type: 'suite'
   ...
 # Subtest: Login / logout
     # Subtest: wrong password -> 401 with a generic message
     ok 1 - wrong password -> 401 with a generic message
       ---
-      duration_ms: 13.220924
+      duration_ms: 7.789981
       type: 'test'
       ...
     # Subtest: unknown email -> same 401 message
     ok 2 - unknown email -> same 401 message
       ---
-      duration_ms: 7.711989
+      duration_ms: 6.28471
       type: 'test'
       ...
     # Subtest: each role is sent to the right home page
     ok 3 - each role is sent to the right home page
       ---
-      duration_ms: 17.747673
+      duration_ms: 14.055754
       type: 'test'
       ...
     # Subtest: logout clears the session
     ok 4 - logout clears the session
       ---
-      duration_ms: 27.207656
+      duration_ms: 10.70836
       type: 'test'
       ...
     1..4
 ok 11 - Login / logout
   ---
-  duration_ms: 66.20838
+  duration_ms: 39.027954
   type: 'suite'
   ...
 # Subtest: Profile & password
     # Subtest: student updates profile (name and year level)
     ok 1 - student updates profile (name and year level)
       ---
-      duration_ms: 15.525344
+      duration_ms: 10.160318
       type: 'test'
       ...
     # Subtest: a student's course is locked after sign-up
     ok 2 - a student's course is locked after sign-up
       ---
-      duration_ms: 17.860219
+      duration_ms: 11.303513
       type: 'test'
       ...
     # Subtest: password change needs the current password
     ok 3 - password change needs the current password
       ---
-      duration_ms: 27.246762
+      duration_ms: 19.796843
       type: 'test'
       ...
     # Subtest: profile needs a login
     ok 4 - profile needs a login
       ---
-      duration_ms: 8.788176
+      duration_ms: 6.109693
       type: 'test'
       ...
     1..4
 ok 12 - Profile & password
   ---
-  duration_ms: 69.773407
+  duration_ms: 47.54007
   type: 'suite'
   ...
 # Subtest: Registering
     # Subtest: student gets a ticket with a random OERA code
     ok 1 - student gets a ticket with a random OERA code
       ---
-      duration_ms: 122.898698
+      duration_ms: 101.507135
       type: 'test'
       ...
     # Subtest: can't register twice
     ok 2 - can't register twice
       ---
-      duration_ms: 42.597719
+      duration_ms: 49.387353
       type: 'test'
       ...
     # Subtest: can't register when the event is full
     ok 3 - can't register when the event is full
       ---
-      duration_ms: 48.855788
+      duration_ms: 41.255891
       type: 'test'
       ...
     # Subtest: only students can register
     ok 4 - only students can register
       ---
-      duration_ms: 38.293417
+      duration_ms: 21.996277
       type: 'test'
       ...
     # Subtest: student can cancel before check-in
     ok 5 - student can cancel before check-in
       ---
-      duration_ms: 41.073162
+      duration_ms: 37.368599
       type: 'test'
       ...
     # Subtest: My Tickets lists tickets with a summary
     ok 6 - My Tickets lists tickets with a summary
       ---
-      duration_ms: 20.816648
+      duration_ms: 17.425065
       type: 'test'
       ...
     1..6
 ok 13 - Registering
   ---
-  duration_ms: 315.963428
+  duration_ms: 269.906608
   type: 'suite'
   ...
 # Subtest: QR code image
     # Subtest: owner and staff of the organization can load it; others can't
     ok 1 - owner and staff of the organization can load it; others can't
       ---
-      duration_ms: 82.037743
+      duration_ms: 61.954805
       type: 'test'
       ...
     1..1
 ok 14 - QR code image
   ---
-  duration_ms: 82.292569
+  duration_ms: 62.141423
   type: 'suite'
   ...
 # Subtest: Check-in
     # Subtest: first scan -> ok, second scan -> duplicate
     ok 1 - first scan -> ok, second scan -> duplicate
       ---
-      duration_ms: 32.446435
+      duration_ms: 34.350019
       type: 'test'
       ...
     # Subtest: codes are not case-sensitive (typed by hand)
     ok 2 - codes are not case-sensitive (typed by hand)
       ---
-      duration_ms: 32.659353
+      duration_ms: 42.695017
       type: 'test'
       ...
     # Subtest: fake code -> invalid
     ok 3 - fake code -> invalid
       ---
-      duration_ms: 24.438083
+      duration_ms: 31.53113
       type: 'test'
       ...
     # Subtest: ticket for another event -> wrong-event
     ok 4 - ticket for another event -> wrong-event
       ---
-      duration_ms: 25.752458
+      duration_ms: 31.341744
       type: 'test'
       ...
     # Subtest: advisers can't scan; other organizations can't use my event
     ok 5 - advisers can't scan; other organizations can't use my event
       ---
-      duration_ms: 29.244055
+      duration_ms: 34.407709
       type: 'test'
       ...
     # Subtest: can't check in to an event that isn't approved
     ok 6 - can't check in to an event that isn't approved
       ---
-      duration_ms: 36.19836
+      duration_ms: 34.024162
       type: 'test'
       ...
     # Subtest: student can't cancel after checking in
     ok 7 - student can't cancel after checking in
       ---
-      duration_ms: 31.898966
+      duration_ms: 39.86622
       type: 'test'
       ...
     # Subtest: manual mark-present and undo (officers only)
     ok 8 - manual mark-present and undo (officers only)
       ---
-      duration_ms: 32.629854
+      duration_ms: 34.368083
       type: 'test'
       ...
     1..8
 ok 15 - Check-in
   ---
-  duration_ms: 245.906264
+  duration_ms: 283.10962
   type: 'suite'
   ...
 # Subtest: Reports
     # Subtest: report lists attendees with present / absent counts
     ok 1 - report lists attendees with present / absent counts
       ---
-      duration_ms: 20.396868
+      duration_ms: 17.654591
       type: 'test'
       ...
     # Subtest: students summary counts no-shows only for past events
     ok 2 - students summary counts no-shows only for past events
       ---
-      duration_ms: 20.213511
+      duration_ms: 16.957493
       type: 'test'
       ...
     # Subtest: dashboard counts pending events for the adviser
     ok 3 - dashboard counts pending events for the adviser
       ---
-      duration_ms: 30.546355
+      duration_ms: 17.221276
       type: 'test'
       ...
     # Subtest: students can't open organizer APIs
     ok 4 - students can't open organizer APIs
       ---
-      duration_ms: 20.429901
+      duration_ms: 17.153805
       type: 'test'
       ...
     1..4
 ok 16 - Reports
   ---
-  duration_ms: 91.967374
+  duration_ms: 69.217192
   type: 'suite'
   ...
 # Subtest: Creating a course-exclusive event
     # Subtest: open to all courses is the default
     ok 1 - open to all courses is the default
       ---
-      duration_ms: 106.60117
+      duration_ms: 74.364647
       type: 'test'
       ...
     # Subtest: saves the chosen courses (in course-list order, no duplicates)
     ok 2 - saves the chosen courses (in course-list order, no duplicates)
       ---
-      duration_ms: 35.671931
+      duration_ms: 26.765047
       type: 'test'
       ...
     # Subtest: 'specific courses' needs at least one known course
     ok 3 - 'specific courses' needs at least one known course
       ---
-      duration_ms: 29.478484
+      duration_ms: 21.645033
       type: 'test'
       ...
     # Subtest: courses are ignored when the event is open to all
     ok 4 - courses are ignored when the event is open to all
       ---
-      duration_ms: 25.766368
+      duration_ms: 24.379065
       type: 'test'
       ...
     1..4
 ok 17 - Creating a course-exclusive event
   ---
-  duration_ms: 198.956167
+  duration_ms: 147.935772
   type: 'suite'
   ...
 # Subtest: Students and course-exclusive events
     # Subtest: everyone can see the event and which courses it is for
     ok 1 - everyone can see the event and which courses it is for
       ---
-      duration_ms: 35.369385
+      duration_ms: 33.348283
       type: 'test'
       ...
     # Subtest: a student of another course can't register; a student of the course can
     ok 2 - a student of another course can't register; a student of the course can
       ---
-      duration_ms: 34.176901
+      duration_ms: 51.702785
       type: 'test'
       ...
     # Subtest: an event for several courses accepts each of them
     ok 3 - an event for several courses accepts each of them
       ---
-      duration_ms: 26.236911
+      duration_ms: 52.62858
       type: 'test'
       ...
     # Subtest: opening the event to all courses lets everyone register
     ok 4 - opening the event to all courses lets everyone register
       ---
-      duration_ms: 33.110083
+      duration_ms: 34.711782
       type: 'test'
       ...
     # Subtest: the seeded demo event is BSIT-only
     ok 5 - the seeded demo event is BSIT-only
       ---
-      duration_ms: 35.051759
+      duration_ms: 35.392245
       type: 'test'
       ...
     # Subtest: the adviser's 'needs review' e-mail says who the event is for
     ok 6 - the adviser's 'needs review' e-mail says who the event is for
       ---
-      duration_ms: 49.901477
+      duration_ms: 28.917238
       type: 'test'
       ...
     1..6
 ok 18 - Students and course-exclusive events
   ---
-  duration_ms: 217.374335
+  duration_ms: 237.277093
   type: 'suite'
   ...
 # Subtest: The course list
     # Subtest: the server and the browser use the same list, with more programs than before
     ok 1 - the server and the browser use the same list, with more programs than before
       ---
-      duration_ms: 32.265053
+      duration_ms: 15.891023
       type: 'test'
       ...
     # Subtest: students can sign up with one of the new programs
     ok 2 - students can sign up with one of the new programs
       ---
-      duration_ms: 29.526982
+      duration_ms: 17.883802
       type: 'test'
       ...
     # Subtest: 'Other' needs the course typed in
     ok 3 - 'Other' needs the course typed in
       ---
-      duration_ms: 32.835553
+      duration_ms: 19.93415
       type: 'test'
       ...
     # Subtest: a typed course is only kept when 'Other' is picked
     ok 4 - a typed course is only kept when 'Other' is picked
       ---
-      duration_ms: 29.370105
+      duration_ms: 17.885317
       type: 'test'
       ...
     # Subtest: events can be exclusive to a new program, and 'Other' students show their typed course
     ok 5 - events can be exclusive to a new program, and 'Other' students show their typed course
       ---
-      duration_ms: 54.010387
+      duration_ms: 58.86035
       type: 'test'
       ...
     1..5
 ok 19 - The course list
   ---
-  duration_ms: 178.510996
+  duration_ms: 130.730282
   type: 'suite'
   ...
 # Subtest: Upgrading an existing database
     # Subtest: a users table from before 'Other' gets the course_other column
     ok 1 - a users table from before 'Other' gets the course_other column
       ---
-      duration_ms: 32.507322
+      duration_ms: 19.023875
       type: 'test'
       ...
     # Subtest: a database from before this feature gets the new column and keeps its data
     ok 2 - a database from before this feature gets the new column and keeps its data
       ---
-      duration_ms: 48.362807
+      duration_ms: 19.79393
       type: 'test'
       ...
     1..2
 ok 20 - Upgrading an existing database
   ---
-  duration_ms: 81.265178
+  duration_ms: 39.018686
   type: 'suite'
   ...
 # Subtest: UI.csvCell
     # Subtest: quotes cells and doubles inner quotes
     ok 1 - quotes cells and doubles inner quotes
       ---
-      duration_ms: 0.528679
+      duration_ms: 0.476777
       type: 'test'
       ...
     # Subtest: text that would run as a spreadsheet formula gets a leading apostrophe
     ok 2 - text that would run as a spreadsheet formula gets a leading apostrophe
       ---
-      duration_ms: 0.222898
+      duration_ms: 0.151627
       type: 'test'
       ...
     # Subtest: normal names and negative numbers are untouched
     ok 3 - normal names and negative numbers are untouched
       ---
-      duration_ms: 0.155199
+      duration_ms: 0.082876
       type: 'test'
       ...
     1..3
 ok 21 - UI.csvCell
   ---
-  duration_ms: 1.642768
+  duration_ms: 1.447728
   type: 'suite'
   ...
 # Subtest: test/env.js
 ok 7 - test/env.js
   ---
-  duration_ms: 23.396989
+  duration_ms: 20.881102
   type: 'test'
   ...
 # Subtest: Public event list
     # Subtest: shows only approved events from today onward
     ok 1 - shows only approved events from today onward
       ---
-      duration_ms: 105.388163
+      duration_ms: 76.094848
       type: 'test'
       ...
     # Subtest: a pending event is hidden from students but visible to its own staff
     ok 2 - a pending event is hidden from students but visible to its own staff
       ---
-      duration_ms: 40.553823
+      duration_ms: 29.266272
       type: 'test'
       ...
     # Subtest: marks events the student registered for
     ok 3 - marks events the student registered for
       ---
-      duration_ms: 30.924148
+      duration_ms: 20.261791
       type: 'test'
       ...
     1..3
 ok 23 - Public event list
   ---
-  duration_ms: 177.92978
+  duration_ms: 126.367745
   type: 'suite'
   ...
 # Subtest: Who can create events
     # Subtest: officer creates -> status is pending
     ok 1 - officer creates -> status is pending
       ---
-      duration_ms: 30.553672
+      duration_ms: 22.354414
       type: 'test'
       ...
     # Subtest: adviser and student cannot create events
     ok 2 - adviser and student cannot create events
       ---
-      duration_ms: 40.623042
+      duration_ms: 20.254984
       type: 'test'
       ...
     # Subtest: validates the form
     ok 3 - validates the form
       ---
-      duration_ms: 25.937625
+      duration_ms: 18.578147
       type: 'test'
       ...
     # Subtest: cannot create an event in the past
     ok 4 - cannot create an event in the past
       ---
-      duration_ms: 26.869184
+      duration_ms: 21.642909
       type: 'test'
       ...
     # Subtest: staff only see their own organization's events
     ok 5 - staff only see their own organization's events
       ---
-      duration_ms: 26.782332
+      duration_ms: 17.425821
       type: 'test'
       ...
     1..5
 ok 24 - Who can create events
   ---
-  duration_ms: 151.576736
+  duration_ms: 100.692308
   type: 'suite'
   ...
 # Subtest: Adviser approval workflow
     # Subtest: only an adviser of the same organization can review
     ok 1 - only an adviser of the same organization can review
       ---
-      duration_ms: 49.270434
+      duration_ms: 26.38053
       type: 'test'
       ...
     # Subtest: approve -> students can see and register
     ok 2 - approve -> students can see and register
       ---
-      duration_ms: 30.114611
+      duration_ms: 52.78606
       type: 'test'
       ...
     # Subtest: reject needs a reason, then officer edits -> back to pending
     ok 3 - reject needs a reason, then officer edits -> back to pending
       ---
-      duration_ms: 32.205305
+      duration_ms: 25.874472
       type: 'test'
       ...
     # Subtest: an event can only be reviewed once while pending
     ok 4 - an event can only be reviewed once while pending
       ---
-      duration_ms: 23.945155
+      duration_ms: 19.237214
       type: 'test'
       ...
     1..4
 ok 25 - Adviser approval workflow
   ---
-  duration_ms: 135.927337
+  duration_ms: 124.521913
   type: 'suite'
   ...
 # Subtest: Editing and deleting
     # Subtest: capacity can't go below current registrations
     ok 1 - capacity can't go below current registrations
       ---
-      duration_ms: 21.623337
+      duration_ms: 16.90949
       type: 'test'
       ...
     # Subtest: events with check-ins can't be deleted (keeps attendance history)
     ok 2 - events with check-ins can't be deleted (keeps attendance history)
       ---
-      duration_ms: 19.659625
+      duration_ms: 16.47397
       type: 'test'
       ...
     # Subtest: an event without check-ins can be deleted
     ok 3 - an event without check-ins can be deleted
       ---
-      duration_ms: 22.93281
+      duration_ms: 17.32482
       type: 'test'
       ...
     1..3
 ok 26 - Editing and deleting
   ---
-  duration_ms: 64.516657
+  duration_ms: 50.878076
+  type: 'suite'
+  ...
+# Subtest: Event categories
+    # Subtest: an officer picks a category; it comes back on the event and can be changed
+    ok 1 - an officer picks a category; it comes back on the event and can be changed
+      ---
+      duration_ms: 28.708829
+      type: 'test'
+      ...
+    # Subtest: the browser gets the category list in /js/courses.js
+    ok 2 - the browser gets the category list in /js/courses.js
+      ---
+      duration_ms: 28.648899
+      type: 'test'
+      ...
+    1..2
+ok 27 - Event categories
+  ---
+  duration_ms: 57.502005
   type: 'suite'
   ...
 # Subtest: goQR (qrService)
     # Subtest: resolves with the PNG and sends the right query
     ok 1 - resolves with the PNG and sends the right query
       ---
-      duration_ms: 4.19473
+      duration_ms: 3.732788
       type: 'test'
       ...
     # Subtest: rejects on a non-200 answer, a timeout, or a non-image answer
     ok 2 - rejects on a non-200 answer, a timeout, or a non-image answer
       ---
-      duration_ms: 1.07348
+      duration_ms: 1.075394
       type: 'test'
       ...
     # Subtest: rejects bad input before calling the API
     ok 3 - rejects bad input before calling the API
       ---
-      duration_ms: 0.326191
+      duration_ms: 0.393858
       type: 'test'
       ...
     # Subtest: caches answers: the second request doesn't call goQR again
     ok 4 - caches answers: the second request doesn't call goQR again
       ---
-      duration_ms: 0.788356
+      duration_ms: 0.748485
       type: 'test'
       ...
     # Subtest: falls back to the local generator when goQR is down (never crashes)
     ok 5 - falls back to the local generator when goQR is down (never crashes)
       ---
-      duration_ms: 42.940994
+      duration_ms: 31.26272
       type: 'test'
       ...
     # Subtest: ticket QR codes are made locally (the ticket code never leaves OERA)
     ok 6 - ticket QR codes are made locally (the ticket code never leaves OERA)
       ---
-      duration_ms: 32.730507
+      duration_ms: 26.044687
       type: 'test'
       ...
     1..6
-ok 27 - goQR (qrService)
+ok 28 - goQR (qrService)
   ---
-  duration_ms: 83.116382
+  duration_ms: 64.282477
   type: 'suite'
   ...
 # Subtest: Nager.Date (holidayService)
     # Subtest: resolves with the PH holidays of a year (only the fields we need)
     ok 1 - resolves with the PH holidays of a year (only the fields we need)
       ---
-      duration_ms: 1.726921
+      duration_ms: 1.006124
       type: 'test'
       ...
     # Subtest: caches a year: one API call for many questions
     ok 2 - caches a year: one API call for many questions
       ---
-      duration_ms: 0.993484
+      duration_ms: 0.760103
       type: 'test'
       ...
     # Subtest: questions asked at the same time share ONE API call
     ok 3 - questions asked at the same time share ONE API call
       ---
-      duration_ms: 22.008389
+      duration_ms: 21.174179
       type: 'test'
       ...
     # Subtest: rejects when the API is down or times out
     ok 4 - rejects when the API is down or times out
       ---
-      duration_ms: 0.736203
+      duration_ms: 0.542962
       type: 'test'
       ...
     # Subtest: boundary: years outside 2000–2100 and bad dates are refused without calling the API
     ok 5 - boundary: years outside 2000–2100 and bad dates are refused without calling the API
       ---
-      duration_ms: 0.216566
+      duration_ms: 0.276249
       type: 'test'
       ...
     1..5
-ok 28 - Nager.Date (holidayService)
+ok 29 - Nager.Date (holidayService)
   ---
-  duration_ms: 26.199521
+  duration_ms: 24.075248
   type: 'suite'
   ...
 # Subtest: Brevo e-mail API (mailer) and the notifier
     # Subtest: sends a JSON request with the API key in a header
     ok 1 - sends a JSON request with the API key in a header
       ---
-      duration_ms: 0.926584
+      duration_ms: 0.96131
+      type: 'test'
+      ...
+    # Subtest: HTML and the QR attachment are sent to Brevo as htmlContent + base64
+    ok 2 - HTML and the QR attachment are sent to Brevo as htmlContent + base64
+      ---
+      duration_ms: 0.613993
       type: 'test'
       ...
     # Subtest: the mailer rejects on an error; the notifier catches it (.then/.catch/.finally)
-    ok 2 - the mailer rejects on an error; the notifier catches it (.then/.catch/.finally)
+    ok 3 - the mailer rejects on an error; the notifier catches it (.then/.catch/.finally)
       ---
-      duration_ms: 1.032138
+      duration_ms: 0.754942
       type: 'test'
       ...
     # Subtest: without a key or SMTP the mailer only prints (console provider)
-    ok 3 - without a key or SMTP the mailer only prints (console provider)
+    ok 4 - without a key or SMTP the mailer only prints (console provider)
       ---
-      duration_ms: 0.101869
+      duration_ms: 0.162831
       type: 'test'
       ...
-    1..3
-ok 29 - Brevo e-mail API (mailer) and the notifier
+    1..4
+ok 30 - Brevo e-mail API (mailer) and the notifier
   ---
-  duration_ms: 2.160301
+  duration_ms: 2.623955
   type: 'suite'
   ...
 # Subtest: API endpoints that use the external APIs
     # Subtest: GET /api/events/:id/poster-qr.png -> PNG from goQR
     ok 1 - GET /api/events/:id/poster-qr.png -> PNG from goQR
       ---
-      duration_ms: 58.343656
+      duration_ms: 38.649232
       type: 'test'
       ...
     # Subtest: poster QR still works when goQR fails (local fallback), and 404 for a pending event
     ok 2 - poster QR still works when goQR fails (local fallback), and 404 for a pending event
       ---
-      duration_ms: 45.718376
+      duration_ms: 31.206784
       type: 'test'
       ...
     # Subtest: GET /api/org/holidays?date= -> the holiday, or null
     ok 3 - GET /api/org/holidays?date= -> the holiday, or null
       ---
-      duration_ms: 42.112998
+      duration_ms: 31.030296
       type: 'test'
       ...
     # Subtest: holidays: friendly 503 when the API is down, 400 for a bad date, 401 for guests
     ok 4 - holidays: friendly 503 when the API is down, 400 for a bad date, 401 for guests
       ---
-      duration_ms: 26.417353
+      duration_ms: 15.371809
       type: 'test'
       ...
     1..4
-ok 30 - API endpoints that use the external APIs
+ok 31 - API endpoints that use the external APIs
   ---
-  duration_ms: 173.078532
+  duration_ms: 116.459197
   type: 'suite'
   ...
 1..0
 # Subtest: test/helpers.js
 ok 10 - test/helpers.js
   ---
-  duration_ms: 239.247202
+  duration_ms: 157.280559
   type: 'test'
   ...
 # Subtest: Public pages
     # Subtest: / loads for guests
     ok 1 - / loads for guests
       ---
-      duration_ms: 74.377901
+      duration_ms: 47.654459
       type: 'test'
       ...
     # Subtest: /login loads for guests
     ok 2 - /login loads for guests
       ---
-      duration_ms: 33.586721
+      duration_ms: 19.789511
       type: 'test'
       ...
     # Subtest: /signup loads for guests
     ok 3 - /signup loads for guests
       ---
-      duration_ms: 17.695845
+      duration_ms: 8.773281
       type: 'test'
       ...
     # Subtest: /organizer loads for guests
     ok 4 - /organizer loads for guests
       ---
-      duration_ms: 14.459335
+      duration_ms: 8.207678
       type: 'test'
       ...
     # Subtest: /organizer/signup loads for guests
     ok 5 - /organizer/signup loads for guests
       ---
-      duration_ms: 10.679683
+      duration_ms: 8.467756
       type: 'test'
       ...
     # Subtest: /events/1 loads for guests
     ok 6 - /events/1 loads for guests
       ---
-      duration_ms: 16.27835
+      duration_ms: 10.340712
       type: 'test'
       ...
     # Subtest: /architecture loads for guests
     ok 7 - /architecture loads for guests
       ---
-      duration_ms: 13.262995
+      duration_ms: 7.693134
       type: 'test'
       ...
     # Subtest: /compare loads for guests
     ok 8 - /compare loads for guests
       ---
-      duration_ms: 12.582972
+      duration_ms: 7.413723
       type: 'test'
       ...
     # Subtest: unknown page -> 404 page; unknown API -> JSON 404
     ok 9 - unknown page -> 404 page; unknown API -> JSON 404
       ---
-      duration_ms: 14.221505
+      duration_ms: 12.45764
       type: 'test'
       ...
     # Subtest: health check for Render
     ok 10 - health check for Render
       ---
-      duration_ms: 8.092623
+      duration_ms: 7.517251
       type: 'test'
       ...
     1..10
-ok 32 - Public pages
+ok 33 - Public pages
   ---
-  duration_ms: 216.863937
+  duration_ms: 139.459145
   type: 'suite'
   ...
 # Subtest: Guests are sent to the right login page
     # Subtest: student pages -> /login
     ok 1 - student pages -> /login
       ---
-      duration_ms: 8.605744
+      duration_ms: 8.028565
       type: 'test'
       ...
     # Subtest: organizer pages -> /organizer
     ok 2 - organizer pages -> /organizer
       ---
-      duration_ms: 14.361934
+      duration_ms: 10.60406
       type: 'test'
       ...
     1..2
-ok 33 - Guests are sent to the right login page
+ok 34 - Guests are sent to the right login page
   ---
-  duration_ms: 23.16347
+  duration_ms: 18.779315
   type: 'suite'
   ...
 # Subtest: Role-based page access
     # Subtest: student can't open organizer pages
     ok 1 - student can't open organizer pages
       ---
-      duration_ms: 26.405901
+      duration_ms: 24.809522
       type: 'test'
       ...
     # Subtest: officer: scanner yes, approvals no
     ok 2 - officer: scanner yes, approvals no
       ---
-      duration_ms: 17.761708
+      duration_ms: 17.567053
       type: 'test'
       ...
     # Subtest: adviser: approvals yes, scanner no
     ok 3 - adviser: approvals yes, scanner no
       ---
-      duration_ms: 15.944173
+      duration_ms: 11.115766
       type: 'test'
       ...
     # Subtest: logged-in users skip the login page
     ok 4 - logged-in users skip the login page
       ---
-      duration_ms: 16.082076
+      duration_ms: 12.104232
       type: 'test'
       ...
     1..4
-ok 34 - Role-based page access
+ok 35 - Role-based page access
   ---
-  duration_ms: 76.48773
+  duration_ms: 65.891863
   type: 'suite'
   ...
 # Subtest: Security headers
     # Subtest: helmet sets a Content-Security-Policy
     ok 1 - helmet sets a Content-Security-Policy
       ---
-      duration_ms: 7.23989
+      duration_ms: 6.541731
       type: 'test'
       ...
     1..1
-ok 35 - Security headers
+ok 36 - Security headers
   ---
-  duration_ms: 7.345037
+  duration_ms: 6.62034
   type: 'suite'
   ...
 # Subtest: validateEventInput()
     # Subtest: positive: clean values, open to all courses
     ok 1 - positive: clean values, open to all courses
       ---
-      duration_ms: 0.743273
+      duration_ms: 0.729049
       type: 'test'
       ...
     # Subtest: positive: course-exclusive events keep the course-list order
     ok 2 - positive: course-exclusive events keep the course-list order
       ---
-      duration_ms: 0.18228
+      duration_ms: 0.142166
       type: 'test'
       ...
     # Subtest: negative: lists every wrong field at once
     ok 3 - negative: lists every wrong field at once
       ---
-      duration_ms: 0.630588
+      duration_ms: 0.492331
       type: 'test'
       ...
     # Subtest: negative: unknown course or no course picked
     ok 4 - negative: unknown course or no course picked
       ---
-      duration_ms: 0.159846
+      duration_ms: 0.205218
+      type: 'test'
+      ...
+    # Subtest: category: defaults to Academic, accepts the list, refuses anything else
+    ok 5 - category: defaults to Academic, accepts the list, refuses anything else
+      ---
+      duration_ms: 0.119615
       type: 'test'
       ...
     # Subtest: boundary: capacity 1 and 10,000 are fine, 0 and 10,001 are not; end must be AFTER start
-    ok 5 - boundary: capacity 1 and 10,000 are fine, 0 and 10,001 are not; end must be AFTER start
+    ok 6 - boundary: capacity 1 and 10,000 are fine, 0 and 10,001 are not; end must be AFTER start
       ---
-      duration_ms: 0.187783
+      duration_ms: 0.126971
       type: 'test'
       ...
-    1..5
-ok 36 - validateEventInput()
+    1..6
+ok 37 - validateEventInput()
   ---
-  duration_ms: 2.510785
+  duration_ms: 2.465411
   type: 'suite'
   ...
 # Subtest: dates, editing and deleting
     # Subtest: checkNotPast: today is fine (boundary), yesterday is not
     ok 1 - checkNotPast: today is fine (boundary), yesterday is not
       ---
-      duration_ms: 0.317919
+      duration_ms: 0.346105
       type: 'test'
       ...
     # Subtest: checkEditable: ended events are locked
     ok 2 - checkEditable: ended events are locked
       ---
-      duration_ms: 0.138541
+      duration_ms: 0.218063
       type: 'test'
       ...
     # Subtest: checkCapacity: can't go below the registered students (equal is the boundary)
     ok 3 - checkCapacity: can't go below the registered students (equal is the boundary)
       ---
-      duration_ms: 0.306516
+      duration_ms: 0.162266
       type: 'test'
       ...
     # Subtest: statusAfterEdit: a rejected event goes back to pending; others keep their status
     ok 4 - statusAfterEdit: a rejected event goes back to pending; others keep their status
       ---
-      duration_ms: 0.148408
+      duration_ms: 0.139167
       type: 'test'
       ...
     # Subtest: checkDelete: only events without check-ins
     ok 5 - checkDelete: only events without check-ins
       ---
-      duration_ms: 0.15748
+      duration_ms: 0.778997
       type: 'test'
       ...
     1..5
-ok 37 - dates, editing and deleting
+ok 38 - dates, editing and deleting
   ---
-  duration_ms: 1.27671
+  duration_ms: 1.837745
   type: 'suite'
   ...
 # Subtest: reviewDecision()
     # Subtest: positive: approve and reject (with a reason)
     ok 1 - positive: approve and reject (with a reason)
       ---
-      duration_ms: 0.141967
+      duration_ms: 0.091571
       type: 'test'
       ...
     # Subtest: negative: unknown decision, already reviewed, or approving a past event
     ok 2 - negative: unknown decision, already reviewed, or approving a past event
       ---
-      duration_ms: 0.107368
+      duration_ms: 0.075787
       type: 'test'
       ...
     # Subtest: boundary: a reason needs at least 5 characters
     ok 3 - boundary: a reason needs at least 5 characters
       ---
-      duration_ms: 0.095863
+      duration_ms: 0.042823
       type: 'test'
       ...
     1..3
-ok 38 - reviewDecision()
+ok 39 - reviewDecision()
   ---
-  duration_ms: 0.475852
+  duration_ms: 0.261211
   type: 'suite'
   ...
 # Subtest: checkRegistration()
     # Subtest: positive: an open, approved event with free seats
     ok 1 - positive: an open, approved event with free seats
       ---
-      duration_ms: 0.104994
+      duration_ms: 0.080417
       type: 'test'
       ...
     # Subtest: negative: each reason gets its own status code
     ok 2 - negative: each reason gets its own status code
       ---
-      duration_ms: 0.112214
+      duration_ms: 0.107576
       type: 'test'
       ...
     # Subtest: boundary: the last seat can be taken; after that the event is full
     ok 3 - boundary: the last seat can be taken; after that the event is full
       ---
-      duration_ms: 0.098133
+      duration_ms: 0.14234
       type: 'test'
       ...
     1..3
-ok 39 - checkRegistration()
+ok 40 - checkRegistration()
   ---
-  duration_ms: 0.365727
+  duration_ms: 0.376632
   type: 'suite'
   ...
 # Subtest: checkCancel() and classifyScan()
     # Subtest: cancel: allowed before check-in; not after check-in or after the event
     ok 1 - cancel: allowed before check-in; not after check-in or after the event
       ---
-      duration_ms: 0.099663
+      duration_ms: 0.110664
       type: 'test'
       ...
     # Subtest: scan: ok, duplicate, wrong event, invalid
     ok 2 - scan: ok, duplicate, wrong event, invalid
       ---
-      duration_ms: 0.101693
+      duration_ms: 0.047651
       type: 'test'
       ...
     1..2
-ok 40 - checkCancel() and classifyScan()
+ok 41 - checkCancel() and classifyScan()
   ---
-  duration_ms: 0.24199
+  duration_ms: 0.198844
   type: 'suite'
   ...
 # Subtest: password rules
     # Subtest: passwordProblem checks length, letter + digit, and the e-mail
     ok 1 - passwordProblem checks length, letter + digit, and the e-mail
       ---
-      duration_ms: 0.625632
+      duration_ms: 0.525099
       type: 'test'
       ...
     # Subtest: sign up refuses a weak password
     ok 2 - sign up refuses a weak password
       ---
-      duration_ms: 69.604971
+      duration_ms: 44.662386
       type: 'test'
       ...
     1..2
-ok 41 - password rules
+ok 42 - password rules
   ---
-  duration_ms: 71.005298
+  duration_ms: 45.850098
   type: 'suite'
   ...
 # Subtest: login lockout
     # Subtest: the lockout helper counts, locks and clears
     ok 1 - the lockout helper counts, locks and clears
       ---
-      duration_ms: 0.378085
+      duration_ms: 0.312167
       type: 'test'
       ...
     # Subtest: 8 wrong passwords lock the account, even for the right password
     ok 2 - 8 wrong passwords lock the account, even for the right password
       ---
-      duration_ms: 64.458695
+      duration_ms: 45.629462
       type: 'test'
       ...
     # Subtest: a correct login resets the counter
     ok 3 - a correct login resets the counter
       ---
-      duration_ms: 68.007046
+      duration_ms: 39.394643
       type: 'test'
       ...
     1..3
-ok 42 - login lockout
+ok 43 - login lockout
   ---
-  duration_ms: 135.585207
+  duration_ms: 85.6636
   type: 'suite'
   ...
 # Subtest: sessions after a password change
     # Subtest: other devices are logged out, this one stays in
     ok 1 - other devices are logged out, this one stays in
       ---
-      duration_ms: 34.137745
+      duration_ms: 25.021408
       type: 'test'
       ...
     # Subtest: the new password must follow the rules
     ok 2 - the new password must follow the rules
       ---
-      duration_ms: 16.111918
+      duration_ms: 12.448427
       type: 'test'
       ...
     1..2
-ok 43 - sessions after a password change
+ok 44 - sessions after a password change
   ---
-  duration_ms: 50.5891
+  duration_ms: 37.737769
   type: 'suite'
   ...
 # Subtest: forgot / reset password
     # Subtest: known and unknown e-mails get the same answer; only the known one gets mail
     ok 1 - known and unknown e-mails get the same answer; only the known one gets mail
       ---
-      duration_ms: 27.291371
+      duration_ms: 8.975254
       type: 'test'
       ...
     # Subtest: the link sets a new password once, and logs out old sessions
     ok 2 - the link sets a new password once, and logs out old sessions
       ---
-      duration_ms: 35.303951
+      duration_ms: 22.233593
       type: 'test'
       ...
     # Subtest: reset clears a lockout
     ok 3 - reset clears a lockout
       ---
-      duration_ms: 52.232508
+      duration_ms: 30.173015
       type: 'test'
       ...
     # Subtest: tampered, expired or missing tokens are refused
     ok 4 - tampered, expired or missing tokens are refused
       ---
-      duration_ms: 29.850318
+      duration_ms: 11.965435
       type: 'test'
       ...
     1..4
-ok 44 - forgot / reset password
+ok 45 - forgot / reset password
   ---
-  duration_ms: 145.153932
+  duration_ms: 73.553199
   type: 'suite'
   ...
 # Subtest: cross-site request check
     # Subtest: a foreign Origin is blocked, the same Origin and no Origin are allowed
     ok 1 - a foreign Origin is blocked, the same Origin and no Origin are allowed
       ---
-      duration_ms: 42.375112
+      duration_ms: 20.781347
       type: 'test'
       ...
     # Subtest: reading data is never blocked by Origin
     ok 2 - reading data is never blocked by Origin
       ---
-      duration_ms: 13.979266
+      duration_ms: 7.590233
       type: 'test'
       ...
     1..2
-ok 45 - cross-site request check
+ok 46 - cross-site request check
   ---
-  duration_ms: 56.59786
+  duration_ms: 28.488439
   type: 'suite'
   ...
 # Subtest: production configuration
     # Subtest: refuses to start in production with the development secret
     ok 1 - refuses to start in production with the development secret
       ---
-      duration_ms: 3.726784
+      duration_ms: 2.008935
       type: 'test'
       ...
     1..1
-ok 46 - production configuration
+ok 47 - production configuration
   ---
-  duration_ms: 3.90576
+  duration_ms: 2.059526
   type: 'suite'
   ...
 # Subtest: e-mail notifications
     # Subtest: registering sends the student a confirmation
     ok 1 - registering sends the student a confirmation
       ---
-      duration_ms: 19.673185
+      duration_ms: 46.281218
+      type: 'test'
+      ...
+    # Subtest: the e-mail escapes text typed by users (no HTML injection)
+    ok 2 - the e-mail escapes text typed by users (no HTML injection)
+      ---
+      duration_ms: 0.437816
       type: 'test'
       ...
     # Subtest: a new event e-mails the advisers; the review e-mails the officer
-    ok 2 - a new event e-mails the advisers; the review e-mails the officer
+    ok 3 - a new event e-mails the advisers; the review e-mails the officer
       ---
-      duration_ms: 33.913174
+      duration_ms: 19.968369
       type: 'test'
       ...
     # Subtest: a rejection tells the officer why; fixing it asks the adviser again
-    ok 3 - a rejection tells the officer why; fixing it asks the adviser again
+    ok 4 - a rejection tells the officer why; fixing it asks the adviser again
       ---
-      duration_ms: 28.798722
+      duration_ms: 15.426657
       type: 'test'
       ...
     # Subtest: changing an approved event or deleting it e-mails the registered students
-    ok 4 - changing an approved event or deleting it e-mails the registered students
+    ok 5 - changing an approved event or deleting it e-mails the registered students
       ---
-      duration_ms: 40.303106
+      duration_ms: 49.85416
       type: 'test'
       ...
-    1..4
-ok 47 - e-mail notifications
+    1..5
+ok 48 - e-mail notifications
   ---
-  duration_ms: 123.169894
+  duration_ms: 132.256773
   type: 'suite'
   ...
 # Subtest: forgot / reset pages
     # Subtest: both pages open without logging in
     ok 1 - both pages open without logging in
       ---
-      duration_ms: 17.998631
+      duration_ms: 11.51686
       type: 'test'
       ...
     1..1
-ok 48 - forgot / reset pages
+ok 49 - forgot / reset pages
   ---
-  duration_ms: 18.186359
+  duration_ms: 11.617702
+  type: 'suite'
+  ...
+# Subtest: canJoin()
+    # Subtest: positive: an open upcoming event
+    ok 1 - positive: an open upcoming event
+      ---
+      duration_ms: 0.510423
+      type: 'test'
+      ...
+    # Subtest: negative: registered, ended, full or not for my course
+    ok 2 - negative: registered, ended, full or not for my course
+      ---
+      duration_ms: 0.136202
+      type: 'test'
+      ...
+    # Subtest: boundary: one seat left is still joinable; guests may see exclusive events
+    ok 3 - boundary: one seat left is still joinable; guests may see exclusive events
+      ---
+      duration_ms: 0.068784
+      type: 'test'
+      ...
+    1..3
+ok 50 - canJoin()
+  ---
+  duration_ms: 1.263187
+  type: 'suite'
+  ...
+# Subtest: scoreEvent() reasons
+    # Subtest: a course-exclusive event for my course is the strongest reason
+    ok 1 - a course-exclusive event for my course is the strongest reason
+      ---
+      duration_ms: 0.225317
+      type: 'test'
+      ...
+    # Subtest: an organization or category I joined before
+    ok 2 - an organization or category I joined before
+      ---
+      duration_ms: 0.170093
+      type: 'test'
+      ...
+    # Subtest: popular with my course, filling up, soon, or just popular
+    ok 3 - popular with my course, filling up, soon, or just popular
+      ---
+      duration_ms: 0.094665
+      type: 'test'
+      ...
+    # Subtest: boundary: exactly 3 classmates and exactly 60% full count; 2 and 59% don't
+    ok 4 - boundary: exactly 3 classmates and exactly 60% full count; 2 and 59% don't
+      ---
+      duration_ms: 0.152749
+      type: 'test'
+      ...
+    # Subtest: 'Other' students read 'your course'
+    ok 5 - 'Other' students read 'your course'
+      ---
+      duration_ms: 0.148716
+      type: 'test'
+      ...
+    1..5
+ok 51 - scoreEvent() reasons
+  ---
+  duration_ms: 0.991837
+  type: 'suite'
+  ...
+# Subtest: suggestEvents()
+    # Subtest: positive: best score first, never registered / full / blocked events
+    ok 1 - positive: best score first, never registered / full / blocked events
+      ---
+      duration_ms: 0.732929
+      type: 'test'
+      ...
+    # Subtest: negative: bad input is refused
+    ok 2 - negative: bad input is refused
+      ---
+      duration_ms: 0.327081
+      type: 'test'
+      ...
+    # Subtest: boundary: limit is respected; ties go to the sooner event
+    ok 3 - boundary: limit is respected; ties go to the sooner event
+      ---
+      duration_ms: 5.41499
+      type: 'test'
+      ...
+    1..3
+ok 52 - suggestEvents()
+  ---
+  duration_ms: 6.607686
+  type: 'suite'
+  ...
+# Subtest: similarEvents()
+    # Subtest: same category first, then same organization, never the event itself
+    ok 1 - same category first, then same organization, never the event itself
+      ---
+      duration_ms: 0.198594
+      type: 'test'
+      ...
+    1..1
+ok 53 - similarEvents()
+  ---
+  duration_ms: 0.239433
+  type: 'suite'
+  ...
+# Subtest: GET /api/events/suggestions and /:id/similar
+    # Subtest: visitors get popular events with a reason each
+    ok 1 - visitors get popular events with a reason each
+      ---
+      duration_ms: 52.779428
+      type: 'test'
+      ...
+    # Subtest: a BSIT student gets the BSIT-only lab first, and nothing they already registered for
+    ok 2 - a BSIT student gets the BSIT-only lab first, and nothing they already registered for
+      ---
+      duration_ms: 30.365748
+      type: 'test'
+      ...
+    # Subtest: a BSCS student never gets the BSIT-only lab
+    ok 3 - a BSCS student never gets the BSIT-only lab
+      ---
+      duration_ms: 13.442592
+      type: 'test'
+      ...
+    # Subtest: similar events: other events, same category first; 404 for an unknown event
+    ok 4 - similar events: other events, same category first; 404 for an unknown event
+      ---
+      duration_ms: 21.277403
+      type: 'test'
+      ...
+    # Subtest: events can be filtered by category
+    ok 5 - events can be filtered by category
+      ---
+      duration_ms: 8.713156
+      type: 'test'
+      ...
+    1..5
+ok 54 - GET /api/events/suggestions and /:id/similar
+  ---
+  duration_ms: 126.868737
   type: 'suite'
   ...
 # Subtest: validators
     # Subtest: positive
     ok 1 - positive
       ---
-      duration_ms: 0.636982
+      duration_ms: 0.59723
       type: 'test'
       ...
     # Subtest: negative
     ok 2 - negative
       ---
-      duration_ms: 0.199254
+      duration_ms: 0.133248
       type: 'test'
       ...
     # Subtest: boundary: text() cuts at the limit; 00:00 is a valid time
     ok 3 - boundary: text() cuts at the limit; 00:00 is a valid time
       ---
-      duration_ms: 0.103483
+      duration_ms: 0.095399
       type: 'test'
       ...
     # Subtest: validate() throws ONE 400 error with every wrong field
     ok 4 - validate() throws ONE 400 error with every wrong field
       ---
-      duration_ms: 0.386783
+      duration_ms: 0.319473
       type: 'test'
       ...
     1..4
-ok 49 - validators
+ok 55 - validators
   ---
-  duration_ms: 2.218119
+  duration_ms: 2.468279
   type: 'suite'
   ...
 # Subtest: dates
     # Subtest: isoDate adds days, also across months and years
     ok 1 - isoDate adds days, also across months and years
       ---
-      duration_ms: 0.128013
+      duration_ms: 0.11292
       type: 'test'
       ...
     # Subtest: timeStatus compares with today (boundary: today itself)
     ok 2 - timeStatus compares with today (boundary: today itself)
       ---
-      duration_ms: 0.068109
+      duration_ms: 0.068805
       type: 'test'
       ...
     1..2
-ok 50 - dates
+ok 56 - dates
   ---
-  duration_ms: 0.32076
+  duration_ms: 0.303171
   type: 'suite'
   ...
 # Subtest: ticket codes (crypto)
     # Subtest: codes look like OERA-XXXX-XXXX and are not repeated
     ok 1 - codes look like OERA-XXXX-XXXX and are not repeated
       ---
-      duration_ms: 2.810186
+      duration_ms: 3.419811
       type: 'test'
       ...
     # Subtest: look-alike characters (0, O, 1, I) are never used
     ok 2 - look-alike characters (0, O, 1, I) are never used
       ---
-      duration_ms: 0.105713
+      duration_ms: 0.147894
       type: 'test'
       ...
     1..2
-ok 51 - ticket codes (crypto)
+ok 57 - ticket codes (crypto)
   ---
-  duration_ms: 3.095486
+  duration_ms: 3.732107
   type: 'suite'
   ...
 # Subtest: passwords
     # Subtest: passwordProblem: good, too short, no number, same as e-mail
     ok 1 - passwordProblem: good, too short, no number, same as e-mail
       ---
-      duration_ms: 0.398896
+      duration_ms: 0.252435
       type: 'test'
       ...
     # Subtest: boundary: exactly 8 characters is enough; 73 bytes is too long
     ok 2 - boundary: exactly 8 characters is enough; 73 bytes is too long
       ---
-      duration_ms: 0.208499
+      duration_ms: 0.14774
       type: 'test'
       ...
     # Subtest: async: hashPassword resolves with a bcrypt hash that verifyPassword accepts
     ok 3 - async: hashPassword resolves with a bcrypt hash that verifyPassword accepts
       ---
-      duration_ms: 18.870805
+      duration_ms: 15.027722
       type: 'test'
       ...
     # Subtest: async: hashPassword REJECTS when there is no password
     ok 4 - async: hashPassword REJECTS when there is no password
       ---
-      duration_ms: 0.662363
+      duration_ms: 0.47256
       type: 'test'
       ...
     1..4
-ok 52 - passwords
+ok 58 - passwords
   ---
-  duration_ms: 20.402667
+  duration_ms: 16.046889
   type: 'suite'
   ...
 # Subtest: invite codes and reset tokens (HMAC)
     # Subtest: the right code for the right organization and role
     ok 1 - the right code for the right organization and role
       ---
-      duration_ms: 0.827995
+      duration_ms: 0.678082
       type: 'test'
       ...
     # Subtest: reset tokens expire and can't be changed
     ok 2 - reset tokens expire and can't be changed
       ---
-      duration_ms: 0.804429
+      duration_ms: 0.461261
       type: 'test'
       ...
     1..2
-ok 53 - invite codes and reset tokens (HMAC)
+ok 59 - invite codes and reset tokens (HMAC)
   ---
-  duration_ms: 1.741314
+  duration_ms: 1.209569
   type: 'suite'
   ...
 # Subtest: CSV export (server)
     # Subtest: cells are quoted, quotes doubled, formulas neutralised
     ok 1 - cells are quoted, quotes doubled, formulas neutralised
       ---
-      duration_ms: 0.27471
+      duration_ms: 0.168589
       type: 'test'
       ...
     # Subtest: attendance sheet: present, no-show, and the file name
     ok 2 - attendance sheet: present, no-show, and the file name
       ---
-      duration_ms: 0.234603
+      duration_ms: 0.19605
       type: 'test'
       ...
     1..2
-ok 54 - CSV export (server)
+ok 60 - CSV export (server)
   ---
-  duration_ms: 0.588916
+  duration_ms: 0.419477
   type: 'suite'
   ...
-1..54
-# tests 187
-# suites 52
-# pass 187
+1..60
+# tests 209
+# suites 58
+# pass 209
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 6043.009342
+# duration_ms 4954.223954
